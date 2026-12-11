@@ -1,0 +1,430 @@
+{
+ "about": "3D 클라리넷 키 위치(GLB 노드 key_00~key_24와 같은 번호).",
+ "keys": {
+  "key_00": {
+   "app_key_id": 0,
+   "name": "A key",
+   "kind": "spatula",
+   "touch_point_m": [
+    0.002,
+    -0.061,
+    0.019
+   ],
+   "surface_normal": [
+    0.10453,
+    0.0,
+    0.99452
+   ],
+   "finger_3d": "왼손 검지",
+   "finger_app": "왼손 검지"
+  },
+  "key_01": {
+   "app_key_id": 1,
+   "name": "Register key",
+   "kind": "lever",
+   "touch_point_m": [
+    -0.00189,
+    -0.065,
+    -0.018
+   ],
+   "surface_normal": [
+    -0.10453,
+    0.0,
+    -0.99452
+   ],
+   "finger_3d": "왼손 엄지",
+   "finger_app": "왼손 엄지"
+  },
+  "key_02": {
+   "app_key_id": 2,
+   "name": "G# key",
+   "kind": "spatula",
+   "touch_point_m": [
+    0.00955,
+    -0.069,
+    0.01654
+   ],
+   "surface_normal": [
+    0.5,
+    0.0,
+    0.86603
+   ],
+   "finger_3d": "왼손 검지",
+   "finger_app": "왼손 검지"
+  },
+  "key_03": {
+   "app_key_id": 3,
+   "name": "Thumb ring",
+   "kind": "ring",
+   "touch_point_m": [
+    0.0,
+    -0.08,
+    -0.0166
+   ],
+   "surface_normal": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "finger_3d": "왼손 엄지",
+   "finger_app": "왼손 엄지"
+  },
+  "key_04": {
+   "app_key_id": 4,
+   "name": "Ring 1 (L1)",
+   "kind": "ring",
+   "touch_point_m": [
+    0.0,
+    -0.088,
+    0.0166
+   ],
+   "surface_normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "finger_3d": "왼손 검지",
+   "finger_app": "왼손 검지"
+  },
+  "key_05": {
+   "app_key_id": 5,
+   "name": "Cap between L1-L2 (linked)",
+   "kind": "linked",
+   "touch_point_m": [
+    0.00444,
+    -0.101,
+    0.01548
+   ],
+   "surface_normal": [
+    0.27564,
+    0.0,
+    0.96126
+   ],
+   "finger_3d": "연동(손가락 없음)",
+   "finger_app": "오른손 검지"
+  },
+  "key_06": {
+   "app_key_id": 6,
+   "name": "Side trill keys 1-2",
+   "kind": "side",
+   "touch_point_m": [
+    -0.01891,
+    -0.204,
+    0.00266
+   ],
+   "surface_normal": [
+    -0.99027,
+    0.0,
+    0.13917
+   ],
+   "finger_3d": "오른손 검지",
+   "finger_app": "오른손 검지"
+  },
+  "key_07": {
+   "app_key_id": 7,
+   "name": "Left sliver key (Eb/Bb)",
+   "kind": "lever",
+   "touch_point_m": [
+    0.00602,
+    -0.127,
+    0.01654
+   ],
+   "surface_normal": [
+    0.34202,
+    0.0,
+    0.93969
+   ],
+   "finger_3d": "왼손 약지",
+   "finger_app": "오른손 검지"
+  },
+  "key_08": {
+   "app_key_id": 8,
+   "name": "Ring 2 (L2)",
+   "kind": "ring",
+   "touch_point_m": [
+    0.0,
+    -0.114,
+    0.0166
+   ],
+   "surface_normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "finger_3d": "왼손 중지",
+   "finger_app": "왼손 중지"
+  },
+  "key_09": {
+   "app_key_id": 9,
+   "name": "Side key 3",
+   "kind": "side",
+   "touch_point_m": [
+    -0.01905,
+    -0.217,
+    0.00133
+   ],
+   "surface_normal": [
+    -0.99756,
+    0.0,
+    0.06976
+   ],
+   "finger_3d": "오른손 검지",
+   "finger_app": "왼손 새끼"
+  },
+  "key_10": {
+   "app_key_id": 10,
+   "name": "Side key 4 (Eb/Bb)",
+   "kind": "side",
+   "touch_point_m": [
+    -0.01909,
+    -0.228,
+    0.00067
+   ],
+   "surface_normal": [
+    -0.99939,
+    0.0,
+    0.0349
+   ],
+   "finger_3d": "오른손 검지",
+   "finger_app": "왼손 새끼"
+  },
+  "key_11": {
+   "app_key_id": 11,
+   "name": "C#/G# lever (left pinky)",
+   "kind": "lever",
+   "touch_point_m": [
+    0.01662,
+    -0.17,
+    0.01039
+   ],
+   "surface_normal": [
+    0.84805,
+    0.0,
+    0.52992
+   ],
+   "finger_3d": "왼손 새끼",
+   "finger_app": "왼손 새끼"
+  },
+  "key_12": {
+   "app_key_id": 12,
+   "name": "C#/G# pad (linked)",
+   "kind": "linked",
+   "touch_point_m": [
+    -0.01114,
+    -0.152,
+    0.01426
+   ],
+   "surface_normal": [
+    -0.61566,
+    0.0,
+    0.78801
+   ],
+   "finger_3d": "연동(손가락 없음)",
+   "finger_app": "왼손 새끼"
+  },
+  "key_13": {
+   "app_key_id": 13,
+   "name": "Ring 3 (L3)",
+   "kind": "ring",
+   "touch_point_m": [
+    0.0,
+    -0.14,
+    0.0166
+   ],
+   "surface_normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "finger_3d": "왼손 약지",
+   "finger_app": "왼손 약지"
+  },
+  "key_14": {
+   "app_key_id": 14,
+   "name": "Left F/C lever",
+   "kind": "lever",
+   "touch_point_m": [
+    0.01775,
+    -0.196,
+    0.00944
+   ],
+   "surface_normal": [
+    0.88295,
+    0.0,
+    0.46947
+   ],
+   "finger_3d": "왼손 새끼",
+   "finger_app": "왼손 새끼"
+  },
+  "key_15": {
+   "app_key_id": 15,
+   "name": "Left E/B lever",
+   "kind": "lever",
+   "touch_point_m": [
+    0.01396,
+    -0.188,
+    0.01446
+   ],
+   "surface_normal": [
+    0.69466,
+    0.0,
+    0.71934
+   ],
+   "finger_3d": "왼손 새끼",
+   "finger_app": "왼손 새끼"
+  },
+  "key_16": {
+   "app_key_id": 16,
+   "name": "Left F#/C# lever",
+   "kind": "lever",
+   "touch_point_m": [
+    0.01864,
+    -0.182,
+    0.00753
+   ],
+   "surface_normal": [
+    0.92718,
+    0.0,
+    0.37461
+   ],
+   "finger_3d": "왼손 새끼",
+   "finger_app": "왼손 새끼"
+  },
+  "key_17": {
+   "app_key_id": 17,
+   "name": "Ring 4 (R1)",
+   "kind": "ring",
+   "touch_point_m": [
+    0.0,
+    -0.262,
+    0.0172
+   ],
+   "surface_normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "finger_3d": "오른손 검지",
+   "finger_app": "오른손 검지"
+  },
+  "key_18": {
+   "app_key_id": 18,
+   "name": "Ring 5 (R2)",
+   "kind": "ring",
+   "touch_point_m": [
+    0.0,
+    -0.288,
+    0.0172
+   ],
+   "surface_normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "finger_3d": "오른손 중지",
+   "finger_app": "오른손 중지"
+  },
+  "key_19": {
+   "app_key_id": 19,
+   "name": "B/F# sliver (R2)",
+   "kind": "lever",
+   "touch_point_m": [
+    -0.00502,
+    -0.301,
+    0.01749
+   ],
+   "surface_normal": [
+    -0.27564,
+    0.0,
+    0.96126
+   ],
+   "finger_3d": "오른손 중지",
+   "finger_app": "오른손 중지"
+  },
+  "key_20": {
+   "app_key_id": 20,
+   "name": "Ring 6 (R3)",
+   "kind": "ring",
+   "touch_point_m": [
+    0.0,
+    -0.314,
+    0.0172
+   ],
+   "surface_normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "finger_3d": "오른손 약지",
+   "finger_app": "오른손 약지"
+  },
+  "key_21": {
+   "app_key_id": 21,
+   "name": "Right F#/C# lever",
+   "kind": "lever",
+   "touch_point_m": [
+    -0.01919,
+    -0.343,
+    0.00775
+   ],
+   "surface_normal": [
+    -0.92718,
+    0.0,
+    0.37461
+   ],
+   "finger_3d": "오른손 새끼",
+   "finger_app": "오른손 새끼"
+  },
+  "key_22": {
+   "app_key_id": 22,
+   "name": "Right Ab/Eb lever",
+   "kind": "lever",
+   "touch_point_m": [
+    -0.01755,
+    -0.333,
+    0.01097
+   ],
+   "surface_normal": [
+    -0.84805,
+    0.0,
+    0.52992
+   ],
+   "finger_3d": "오른손 새끼",
+   "finger_app": "오른손 새끼"
+  },
+  "key_23": {
+   "app_key_id": 23,
+   "name": "Right E/B lever",
+   "kind": "lever",
+   "touch_point_m": [
+    -0.01385,
+    -0.348,
+    0.01538
+   ],
+   "surface_normal": [
+    -0.66913,
+    0.0,
+    0.74314
+   ],
+   "finger_3d": "오른손 새끼",
+   "finger_app": "오른손 새끼"
+  },
+  "key_24": {
+   "app_key_id": 24,
+   "name": "Right F/C lever",
+   "kind": "lever",
+   "touch_point_m": [
+    -0.01793,
+    -0.358,
+    0.01035
+   ],
+   "surface_normal": [
+    -0.86603,
+    0.0,
+    0.5
+   ],
+   "finger_3d": "오른손 새끼",
+   "finger_app": "오른손 새끼"
+  }
+ }
+}

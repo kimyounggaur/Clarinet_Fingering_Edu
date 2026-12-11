@@ -20,12 +20,13 @@
 
 2D 트레이너 상단의 `[3D 보기]` 버튼을 누르면 지금 고른 음과 기본/대체 운지를 그대로 3D 손 모델로 엽니다. 퀴즈·멜로디 모드에서는 정답이 미리 보이지 않도록 음 정보 없이 엽니다. 3D 화면의 `[← 2D 트레이너]`는 같은 음으로 돌아갑니다.
 
-- 페이지(`clarinet_3d_view.html`, 약 614 KiB)에 three.js 0.170.0을 묶어 두었고, 손·악기 모델(`assets/clarinet_hands_fingering_web.glb`, 약 6.8 MiB)만 따로 불러옵니다. 외부 CDN이나 폰트를 요청하지 않습니다.
+- 페이지(`clarinet_3d_view.html`, 약 630 KiB)에 three.js 0.170.0을 묶어 두었고, 손·악기 모델(`assets/clarinet_hands_fingering_web.glb`, 약 6.8 MiB)만 따로 불러옵니다. 외부 CDN이나 폰트를 요청하지 않습니다.
 - 모델 안의 손 텍스처는 이미지(`<img>`) 방식으로 읽습니다. 보안 정책(CSP)이 `blob:` 연결을 막는 호스팅에서도 손이 흰색으로 나오지 않게 하기 위해서입니다.
 - 끌어서 돌리고, 두 손가락이나 마우스 휠로 확대합니다. `[정면]·[왼손]·[오른손]·[뒤(엄지)]`로 시점을 바꿉니다.
 - 누르는 키는 빨강, 함께 닫히는 연동 키는 분홍으로 표시하고, 손가락 목록에 `손가락 · 키 이름`을 글로도 적습니다.
 - `◀ 이전 음`/`다음 음 ▶`, 키보드 `←`/`→`, 대체 운지 전환 버튼으로 이동합니다. 주소 형식(`#note=Fs4&instrument=Bb&alt=1`)이 2D 트레이너와 같습니다.
 - `보기 설정`의 전환 속도(전환 보통/천천히/즉시), 소매 보임, 누른 키 강조는 이 브라우저에 저장됩니다(localStorage `clarinet-3d-view-settings`). 밝은/어두운 테마는 2D 트레이너 설정을 따릅니다.
+- 손가락 이름·키 이름·연동 키 안내는 2D 앱의 손가락 규칙에서 빌드할 때 만들어 넣습니다. 손 모델의 실제 동작(포즈)은 GLB 안에 구워져 있으며, 그 데이터와 만드는 스크립트는 `tools/hands3d/`에 있습니다.
 
 | 여는 방법 | 3D 모델 불러오기 |
 |---|---|
@@ -39,13 +40,19 @@
 clarinet_solfege_trainer.html      단일 배포 앱
 clarinet_3d_view.html              3D 보기 페이지(빌드 결과물, three.js 포함 단일 HTML)
 assets/clarinet_hands_fingering_web.glb  3D 손·악기 모델(애니메이션 62개: 대기 + 기본 42 + 대체 19)
-tools/view3d/                      3D 보기 페이지 소스(page.html, src/)와 빌드 스크립트
+tools/view3d/                      3D 보기 페이지 소스(page.html, src/ 모듈 11개)와 빌드 스크립트
+tools/hands3d/                     3D 손 모델을 다시 만드는 스크립트(source/)와 운지 클립 데이터(data/). 용량이 큰 GLB는 제외
+tests/run-all.mjs                  아래 테스트 전부를 한 번에 실행
 tests/validate-data.mjs            원본 운지 데이터 회귀 검증
 tests/keypad-coverage.mjs          42음 키패드 도달성과 손가락 모델 검증
 tests/keyboard-shortcuts.mjs       3분류·단축키 순수 함수 검증
 tests/learning-modes.mjs           퀴즈 은행·출제기·채점·곡 데이터 검증
 tests/audio-engine.mjs             클라리넷·트럼펫 합성음 이조·배음·헤드룸 검증
-tests/view3d.mjs                   3D 페이지·모델 구조와 2D 손가락 배정 일치 검증
+tests/view3d.mjs                   3D 페이지·모델 구조, 모듈 순환 없음, 2D 손가락 배정 일치 검증
+tests/finger-golden.mjs            손가락 모델 골든 스냅샷(62개 운지의 손가락·키·연동 키, 전환, 3D 안내 문구) 검증
+tests/hands3d-data.mjs             3D 모델에 구워진 손 포즈 데이터가 2D 손가락 모델과 같은지 검증
+tests/golden/finger-core.golden.json  골든 기준 파일(의도한 변경 때만 다시 생성)
+tests/helpers/app-source.mjs       테스트 공용 도우미: 단일 HTML에서 데이터·코드 조각 읽기
 README.md                          사용법과 검증 기록
 .openai/hosting.json              비공개 온라인 사이트 연결 정보
 .openai/build-sites-worker.mjs    2D 앱과 3D 보기 HTML을 게시용 Worker로 감싸는 빌드 스크립트
@@ -54,7 +61,13 @@ README.md                          사용법과 검증 기록
 
 ## 자동 테스트
 
-저장소 루트에서 Node.js로 다음 여섯 명령을 각각 실행합니다. 외부 npm 패키지는 필요하지 않습니다.
+저장소 루트에서 Node.js로 전부 한 번에 실행합니다. 외부 npm 패키지는 필요하지 않습니다(3D 페이지를 다시 만들 때만 필요합니다. 아래 참고).
+
+```powershell
+node tests/run-all.mjs
+```
+
+하나만 돌리려면 파일을 직접 실행합니다.
 
 ```powershell
 node tests/validate-data.mjs
@@ -63,32 +76,40 @@ node tests/keyboard-shortcuts.mjs
 node tests/learning-modes.mjs
 node tests/audio-engine.mjs
 node tests/view3d.mjs
+node tests/finger-golden.mjs
+node tests/hands3d-data.mjs
 ```
+
+`finger-golden.mjs`는 손가락 모델의 "기준 답"(`tests/golden/finger-core.golden.json`)과 현재 결과를 비교합니다. 손가락 배정을 일부러 바꿨다면 이 테스트가 실패하는 것이 정상입니다. 바뀐 항목이 의도한 것인지 확인한 뒤에만 `node tests/finger-golden.mjs --update`로 기준 파일을 새로 만듭니다.
 
 ### 3D 보기 페이지 다시 만들기
 
-`tools/view3d/`의 소스를 고쳤을 때만 필요합니다. 빌드 스크립트가 2D 앱의 DATA를 그대로 읽어 넣으므로 두 화면의 음 목록이 따로 놀지 않습니다(Node.js 18 이상, 처음 한 번 `npm install` 필요).
+`tools/view3d/`의 소스를 고쳤거나 2D 앱의 DATA·손가락 규칙을 바꿨을 때 필요합니다. 빌드 스크립트가 2D 앱의 음 목록(DATA)과 손가락 규칙의 결과를 그대로 읽어 페이지에 넣으므로 두 화면의 음 목록과 손가락 안내가 따로 놀지 않습니다(Node.js 18 이상, 처음 한 번 `npm ci` 필요). 빌드 날짜(하루 단위)만 빼면 같은 소스에서는 같은 파일이 만들어집니다.
 
 ```powershell
 cd tools/view3d
-npm install
+npm ci
 npm run build
 ```
 
+소스(`tools/view3d/src/`)는 역할별 모듈입니다: `data`(페이지에 박힌 음·손가락 표), `state`(설정·현재 음), `dom`(화면 요소), `hash`(주소 해시), `panel`(음 선택기·안내 패널), `scene`(three.js 장면·카메라), `model`(GLB 클립·키 색), `actions`(버튼·키보드), `loader`(모델 불러오기), `fingering`(이름·라벨), `main`(연결). 서로 돌려 import하지 않으며 `tests/view3d.mjs`가 이를 확인합니다.
+
 ### 현재 자동 검증 결과
 
-2026-12-11 3D 보기 추가·손가락 배정 수정 후 다시 실행한 Node 자동 검증 결과입니다. `validate-data`는 제품의 전체 inline script 문법도 함께 컴파일합니다.
+2026-12-11 구조 정리(동작 변화 없음)까지 마친 뒤 다시 실행한 Node 자동 검증 결과입니다. `validate-data`는 제품의 전체 inline script 문법도 함께 컴파일합니다.
 
 | 테스트 | 결과 | 확인 범위 |
 |---|---|---|
 | `validate-data.mjs` | 통과 | 원본 DATA 및 기준 상수 비교, DATA diff 0 |
-| `keypad-coverage.mjs` | 통과 | E3–A6 도달성 42/42, 대체 운지 19개 유지, 61개 운지의 손가락–키 배정(손가락별 누를 수 있는 키), 연동 키 5·12·24와 부팅 검사·애니메이션 타이밍 코드 일치 |
+| `keypad-coverage.mjs` | 통과 | E3–A6 도달성 42/42, 대체 운지 19개 유지, 61개 운지의 손가락–키 배정(손가락별 누를 수 있는 키), 키를 누르는 손가락 판정(`keyOwner`), 연동 키 5·12·24와 부팅 검사·애니메이션 타이밍 코드 일치 |
 | `keyboard-shortcuts.mjs` | 통과 | 24개 고유 MIDI, 밴드 상태, repeat/editable 차단, 이벤트 파서와 실제 제품 파이프라인 구조 계약 |
 | `learning-modes.mjs` | 통과 | 퀴즈 5개 은행, 출제·채점, 내장 3곡 데이터 |
 | `audio-engine.mjs` | 통과 | 2개 음색 × 42음 × B♭/A × 실음/기보음, 대역 제한 스펙트럼, 음색 구분, 헤드룸·생명주기 계약 |
-| `view3d.mjs` | 통과 | 3D 페이지 1 MiB 이하·외부 요청 0, 음 목록 = 2D DATA, 모델 클립 62개·키 25개·손 뼈대, 61개 운지에서 2D와 3D 손가락 배정 일치 |
+| `view3d.mjs` | 통과 | 3D 페이지 1 MiB 이하·외부 요청 0, 음 목록 = 2D DATA, 모델 클립 62개·키 25개·손 뼈대, 페이지에 박힌 손가락 표가 최신(61개 운지에서 2D와 일치), 소스 모듈에 import 순환 없음 |
+| `finger-golden.mjs` | 통과 | 62개 운지의 손가락·키·연동 키·키 소유 손가락, 62×62 전환, 3D 안내 문구를 리팩토링 전 동작에서 고정한 기준 파일과 비교 |
+| `hands3d-data.mjs` | 통과 | 3D 모델에 구워진 손가락 포즈·연동 키가 61개 운지 전부에서 2D 손가락 모델과 일치, 키 위치 25개 목록 |
 
-자동 테스트 6종은 모두 통과했습니다. 이 결과는 실제 모바일 하드웨어, 물리 키보드의 브라우저 예약키, 프레임률, 오디오 잠금 해제, 전문가 청음, 시각적 대비를 검증했다는 뜻은 아닙니다.
+자동 테스트 8종은 모두 통과했습니다. 이 결과는 실제 모바일 하드웨어, 물리 키보드의 브라우저 예약키, 프레임률, 오디오 잠금 해제, 전문가 청음, 시각적 대비를 검증했다는 뜻은 아닙니다.
 
 ## 클라리넷·트럼펫 합성음
 
@@ -253,7 +274,26 @@ clarinet-fingering-progress
 - 키 7을 왼손 약지로 누르는 배정은 강사 확인이 필요합니다. 감수 상태: **미완**.
 - 2D 그림에서 약지는 슬리버 키의 아래쪽 끝을 누르도록 그려 중지 끝과 겹치지 않게 했습니다.
 - 손가락 애니메이션에서 키가 빨갛게 켜지는 시점도 같은 배정을 따릅니다. 예전에는 파♯4·도♯6 대체 운지에서 사이드 키 3이 손가락이 닿기 약 0.28초 전에 먼저 켜졌습니다.
-- 3D 모델의 애니메이션도 같은 배정으로 만들었고, `tests/view3d.mjs`가 61개 운지 전부에서 2D와 3D 배정이 같은지 확인합니다.
+- 3D 모델의 애니메이션도 같은 배정으로 만들었고, `tests/view3d.mjs`(3D 페이지의 손가락 안내)와 `tests/hands3d-data.mjs`(3D 모델에 구워진 손 포즈)가 61개 운지 전부에서 2D와 3D 배정이 같은지 확인합니다.
+
+### 2026-12-11 구조 정리 (동작 변화 없음)
+
+손가락 배정 수정을 반영한 뒤, 화면에 보이는 동작은 그대로 두고 코드 구조만 정리했습니다.
+
+- 손가락 배정 규칙을 앱 한 곳(`PRIORITY`, `MULTI_PRESS`, `HOLE_X`)으로 모았습니다. 키를 누르는 손가락 판정(`keyOwner`)도 이 규칙에서 나오며, 애니메이터에 따로 있던 판정은 없앴습니다.
+- 3D 페이지는 손가락 규칙을 따로 갖지 않습니다. 빌드할 때 2D 앱의 손가락 모델을 실행해 운지별 표를 만들어 페이지에 넣습니다.
+- 3D 페이지의 `main.js`를 역할별 모듈로 나눴습니다(위 "3D 보기 페이지 다시 만들기").
+- 테스트의 중복 도우미를 `tests/helpers/app-source.mjs`로 합치고, `tests/run-all.mjs`와 골든 스냅샷(`tests/finger-golden.mjs`)을 추가했습니다.
+
+"동작 변화 없음"은 이전 코드와 비교해 확인했습니다. 62개 운지의 손가락·키·연동 키 판정과 62×62 전환을 이전 코드의 결과와 대조했고, 무작위 운지 30만 개로 이전·이후 코드를 비교했습니다. 브라우저에서는 2D 애니메이션 재생 기록(전환 524개)과 3D 화면(62개 운지의 글자·그림, 조작 43가지 상태)이 이전과 똑같음을 확인했습니다.
+
+### 손가락 배정을 바꾸려면
+
+1. 앱(`clarinet_solfege_trainer.html`)의 `TESTABLE_FINGER_CORE` 구역에서 `PRIORITY`(손가락별로 누르는 키의 우선순위), `MULTI_PRESS`(한 손가락이 키 두 개를 함께 누르는 경우), `HOLE_X`(손가락이 닿는 위치)를 고칩니다. 규칙은 이 한 곳에만 있습니다.
+2. 3D 보기 페이지를 다시 만듭니다: `cd tools/view3d && npm ci && npm run build`. 하지 않으면 `tests/view3d.mjs`가 "fingerData in the page is out of date"라고 알려 줍니다.
+3. `node tests/run-all.mjs`를 실행합니다. `finger-golden`이 바뀐 항목을 알려 주면 의도한 변화인지 확인하고, 맞으면 `node tests/finger-golden.mjs --update`로 기준 파일을 새로 만듭니다.
+4. 3D 손 모델에 구워진 손가락 포즈는 위 단계로 바뀌지 않습니다. `tests/hands3d-data.mjs`가 실패하면 3D 손이 2D와 다른 손가락을 쓰는 것이므로, 변경을 되돌리거나 `tools/hands3d/`의 방법으로 포즈를 다시 계산해 GLB를 새로 만들어야 합니다.
+5. 키 7(슬리버)을 왼손 약지로 누르는 배정은 아직 강사 확인 전입니다(감수 상태: **미완**). 확인 결과가 다르면 위 단계로 앱과 3D 포즈를 함께 고칩니다.
 
 ## 접근성
 
@@ -273,8 +313,8 @@ clarinet-fingering-progress
 |---|---|---|
 | 운지 전환 | 중급 Android에서 60fps, 프레임 드롭 0 | 미검증 |
 | 입력→애니메이터 예약 | 50ms 미만 | 인앱 Chromium 5회 연속 입력 0.90–1.90ms. 첫 페인트·중급 기기는 미검증 |
-| 단일 HTML 크기 | 400KB 이하 | 119,055 bytes / 116.3 KiB — 통과(2026-12-11, 3D 보기 버튼·손가락 배정 수정 포함) |
-| 3D 보기 크기 | 페이지 1 MiB, 모델 8 MiB 이하 | 페이지 614 KiB, 모델 6.8 MiB — 통과 |
+| 단일 HTML 크기 | 400KB 이하 | 119,466 bytes / 116.7 KiB — 통과(2026-12-11, 3D 보기 버튼·손가락 배정 수정·구조 정리 포함) |
+| 3D 보기 크기 | 페이지 1 MiB, 모델 8 MiB 이하 | 페이지 630 KiB, 모델 6.8 MiB — 통과 |
 | 3D 보기 첫 표시 | 휴대폰에서 체감 지연 없이 | 로컬 HTTP·소프트웨어 렌더링 Chrome에서 1.4–3.8초. 실제 휴대폰·모바일 데이터는 미검증 |
 | 부팅 파싱+첫 렌더 | 중급 기기에서 1초 미만 | 인앱 Chromium local HTTP 36.9–117.0ms, 최종 재실행 36.9ms. 중급 기기는 미검증 |
 | BPM 140 스케줄 경계 오차 | 소리 켬/끔 각각 누적 30ms/분 미만 | `비행기` 1회 완주: 켬 20.95ms, 끔 15.74ms 최대 경계 오차. 1분 연속 실측은 미검증 |
@@ -302,11 +342,13 @@ keyboard-shortcuts: 통과
 learning-modes: 통과
 audio-engine: 통과
 view3d: 통과
+finger-golden: 통과
+hands3d-data: 통과
 원본 DATA diff: 0
 기존 키패드 도달: 42/42
 대체 운지: 19개
 3D 클립: 62개(대기 1 + 기본 42 + 대체 19)
-2D·3D 손가락 배정 일치: 61/61
+2D·3D 손가락 배정 일치: 61/61(3D 페이지 안내 표와 3D 모델에 구워진 포즈 모두)
 ```
 
 ### 합성음 검증
