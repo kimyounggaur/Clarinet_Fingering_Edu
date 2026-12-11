@@ -2,6 +2,7 @@
 // - the page's note data equals the app's canonical DATA
 // - every fingering has a matching animation clip and every app key id a key node in the GLB
 // - the finger assignment embedded in the page is the one the 2D app's finger model gives (3D has no rules of its own)
+// - the page's source modules (tools/view3d/src) have no import cycle and are all used
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { clipName } from "../tools/view3d/src/fingering.js";
@@ -78,4 +79,27 @@ for (const n of DATA) {
   }
 }
 assert.equal(checked, 61);
-console.log(`view3d: PASS — ${NOTES.length} notes match DATA, ${clips.size} clips, 25 key nodes, ${checked} fingerings agree with the 2D model`);
+
+// --- source modules (tools/view3d/src): every import resolves, no import cycle, nothing unreachable from main.js
+// (the bundler would accept a cycle, but a module that runs code on load can then see another one half-initialised)
+const srcDir = new URL("../tools/view3d/src/", import.meta.url);
+const modules = new Map();
+for (const file of fs.readdirSync(srcDir).filter((f) => f.endsWith(".js"))) {
+  const text = fs.readFileSync(new URL(file, srcDir), "utf8");
+  const imports = [...text.matchAll(/^import\s+(?:[^"';]*?\sfrom\s+)?["'](\.\/[^"']+)["']/gm)].map((m) => m[1].slice(2));
+  for (const target of imports) assert(fs.existsSync(new URL(target, srcDir)), `${file}: imports ${target}, which does not exist`);
+  modules.set(file, imports);
+}
+assert(modules.has("main.js"), "tools/view3d/src/main.js is missing");
+const visiting = new Set(), done = new Set();
+(function visit(file, trail) {
+  assert(!visiting.has(file), `import cycle: ${[...trail, file].join(" -> ")}`);
+  if (done.has(file)) return;
+  visiting.add(file);
+  for (const next of modules.get(file)) visit(next, [...trail, file]);
+  visiting.delete(file);
+  done.add(file);
+})("main.js", []);
+assert.deepStrictEqual([...modules.keys()].filter((f) => !done.has(f)), [], "modules that main.js never reaches");
+
+console.log(`view3d: PASS — ${NOTES.length} notes match DATA, ${clips.size} clips, 25 key nodes, ${checked} fingerings agree with the 2D model, ${modules.size} source modules without import cycles`);

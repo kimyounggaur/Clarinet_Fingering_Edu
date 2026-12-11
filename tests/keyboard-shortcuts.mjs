@@ -5,7 +5,6 @@ import {
   markedCode as markedCodeOf,
   readApp,
   readConst,
-  toHost,
 } from "./helpers/app-source.mjs";
 
 const html = readApp();
