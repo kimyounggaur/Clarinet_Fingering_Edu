@@ -306,29 +306,27 @@ function equivalentMessage(octave,digit,acc){
 /* [3] FINGER — pure contact model */
 /* TESTABLE_FINGER_CORE_START */
 const FINGER_ORDER=Object.freeze(["LT","L1","L2","L3","L4","R1","R2","R3","R4"]);
+/* 손가락 배정은 PRIORITY 표 한 곳에서만 정한다. 활성 손가락, 누르는 키, 키 역할(직접/연동), 애니메이터의 담당 손가락이 모두 이 표에서 나온다. */
 /* 손가락은 물리적으로 닿는 키만 누른다: 키 9·10(아래 사이드 키)=오른손 검지 옆면, 7(왼손 슬리버)=왼손 약지, 5(1·2번 링 사이 캡)=링 연동 */
 const PRIORITY=Object.freeze({LT:[1,3],L1:[4,0,2],L2:[8],L3:[13,7],L4:[11,12,14,15,16],R1:[17,10,9,6],R2:[18,19],R3:[20],R4:[21,22,23,24]});
+/* 한 손가락이 키 두 개를 함께 누른다: 왼손 엄지=엄지 구멍(3)+레지스터 키(1), 오른손 검지 옆면=사이드 키 3·4(9·10) */
+const MULTI_PRESS=Object.freeze({LT:[1,3],R1:[9,10]});
+/* 구멍(링) 키를 누르는 손가락 끝은 구멍 한가운데(x)를 짚는다 */
+const HOLE_X=Object.freeze({4:2.8,8:2.8,13:2.8,17:-3.1,18:-3.1,20:-3.1});
 const REST=Object.freeze({LT:[-12.7,1.5],L1:[7.2,2.7],L2:[7.6,12.7],L3:[7.6,18.9],L4:[8.5,25],R1:[-7.7,35.2],R2:[-7.7,41.6],R3:[-7.7,50.1],R4:[-8.4,58.4]});
 function center(i){const [x,y,w,h]=COMPONENTS[i];return [x+w/2,y+h/2]}
+/* 24번은 15·16번과 함께 쓰이면 연동으로 닫히므로 오른손 새끼가 누르지 않는다 */
+const pressable=(finger,id,p)=>!(finger==="R4"&&id===24&&(p.has(15)||p.has(16)));
 function activeFingers(pattern){
-  const p=new Set(pattern),out=new Set();
-  if([1,3].some(id=>p.has(id)))out.add("LT");
-  if([0,2,4].some(id=>p.has(id)))out.add("L1");
-  if(p.has(8))out.add("L2");if([13,7].some(id=>p.has(id)))out.add("L3");
-  if([11,12,14,15,16].some(id=>p.has(id)))out.add("L4");
-  if([6,9,10,17].some(id=>p.has(id)))out.add("R1");
-  if([18,19].some(id=>p.has(id)))out.add("R2");if(p.has(20))out.add("R3");
-  if([21,22,23].some(id=>p.has(id))||(p.has(24)&&!p.has(15)&&!p.has(16)))out.add("R4");
-  return FINGER_ORDER.filter(f=>out.has(f));
+  const p=new Set(pattern);
+  return FINGER_ORDER.filter(f=>PRIORITY[f].some(id=>p.has(id)&&pressable(f,id,p)));
 }
 function fingerTarget(finger,pattern,active){
   if(!active)return {key:null,xy:REST[finger]};
-  const p=new Set(pattern);let chosen=null;
-  for(const id of PRIORITY[finger]){if(!p.has(id))continue;if(finger==="R4"&&id===24&&(p.has(15)||p.has(16)))continue;chosen=id;break}
+  const p=new Set(pattern),chosen=PRIORITY[finger].find(id=>p.has(id)&&pressable(finger,id,p))??null;
   if(chosen===null)return {key:null,xy:REST[finger]};
   let [cx,cy]=center(chosen);
-  if(["L1","L2","L3"].includes(finger)&&[4,8,13].includes(chosen))cx=2.8;
-  else if(["R1","R2","R3"].includes(finger)&&[17,18,20].includes(chosen))cx=-3.1;
+  if(chosen in HOLE_X)cx=HOLE_X[chosen];
   else if(finger==="LT")cx-=.5;else if(finger.startsWith("L"))cx+=1.1;else cx-=1.1;
   /* 슬리버(7)는 2번 링 옆에서 3번 구멍 쪽으로 뻗은 키: 약지는 아래쪽 끝을 누르므로 중지(2번 링) 끝과 겹치지 않게 그린다 */
   if(finger==="L3"&&chosen===7)cy=COMPONENTS[7][1]+COMPONENTS[7][3]-.6;
@@ -341,9 +339,15 @@ function fingerStateMap(pattern){
 }
 function keyRoles(pattern){
   const states=fingerStateMap(pattern),direct=new Set(Object.values(states).filter(s=>s.active&&s.key!=null).map(s=>s.key));
-  if(states.LT.active)[1,3].forEach(k=>{if(pattern.includes(k))direct.add(k)});
-  if(states.R1.active)[9,10].forEach(k=>{if(pattern.includes(k))direct.add(k)});
+  for(const [finger,keys] of Object.entries(MULTI_PRESS))if(states[finger].active)keys.forEach(k=>{if(pattern.includes(k))direct.add(k)});
   return new Map(pattern.map(k=>[k,direct.has(k)?"direct":"linked"]));
+}
+/* 새로 눌린 키를 누르는 손가락: 그 키를 직접 짚는 손가락, 없으면 키 두 개를 함께 누르는 손가락(엄지·검지 옆면). 없으면 null */
+function keyOwner(key,states){
+  const exact=Object.entries(states).find(([,s])=>s.key===key)?.[0];
+  if(exact)return exact;
+  for(const [finger,keys] of Object.entries(MULTI_PRESS))if(keys.includes(key)&&states[finger].active)return finger;
+  return null;
 }
 function diffTransition(prevPattern,nextPattern,currentXY=null){
   const prev=fingerStateMap(prevPattern),next=fingerStateMap(nextPattern),moves=[];
@@ -478,10 +482,9 @@ const animator={
       const addKeyEvent=(id,role,delay,duration)=>this.keyEvents.push({id,role,t0:now+delay,duration,fired:false});
       for(const key of diff.keysOff){const owner=Object.entries(prevStates).find(([,fingerState])=>fingerState.key===key)?.[0],move=owner?moveByFinger.get(owner):null,delay=move?.type==="RELEASE"?(40*(releaseOrder.get(owner)||0))*scale:0;addKeyEvent(key,null,delay,100*scale)}
       for(const key of diff.keysOffSlide)addKeyEvent(key,null,140*scale,100*scale);
-      const directOwner=key=>{const exact=Object.entries(nextStates).find(([,fingerState])=>fingerState.key===key)?.[0];if(exact)return exact;if([1,3].includes(key)&&nextStates.LT.active)return "LT";if([9,10].includes(key)&&nextStates.R1.active)return "R1";return null};
       const contactDelay=move=>move?.type==="PRESS"?(120+55*(pressOrder.get(move.finger)||0)+.85*180)*scale:move?.type==="SLIDE"?(80+.96*280)*scale:0;
       const slideContacts=diff.moves.filter(move=>move.type==="SLIDE").map(move=>contactDelay(move)),firstContact=presses.length?Math.min(...presses.map(move=>contactDelay(move))):slideContacts.length?Math.min(...slideContacts):0;
-      for(const key of diff.keysOn){const role=diff.roles.get(key);if(role==="linked")addKeyEvent(key,role,firstContact,150*scale);else{const owner=directOwner(key),move=owner?moveByFinger.get(owner):null;addKeyEvent(key,role,contactDelay(move),120*scale)}}
+      for(const key of diff.keysOn){const role=diff.roles.get(key);if(role==="linked")addKeyEvent(key,role,firstContact,150*scale);else{const owner=keyOwner(key,nextStates),move=owner?moveByFinger.get(owner):null;addKeyEvent(key,role,contactDelay(move),120*scale)}}
       this.keyEvents.sort((a,b)=>a.t0-b.t0);
     }
     this.running=this.tweens.length>0||this.keyEvents.length>0;this.apply(now);if(this.running)this.raf=requestAnimationFrame(t=>this.tick(t));

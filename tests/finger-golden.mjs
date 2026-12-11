@@ -22,18 +22,10 @@ function loadCore(appHtml) {
   const ctx = vm.createContext({ COMPONENTS });
   vm.runInContext(
     markedCode(appHtml, "/* TESTABLE_FINGER_CORE_START */", "/* TESTABLE_FINGER_CORE_END */") +
-      "\nglobalThis.__core = { activeFingers, fingerStateMap, keyRoles, diffTransition };",
+      "\nglobalThis.__core = { activeFingers, fingerStateMap, keyRoles, keyOwner, diffTransition };",
     ctx,
   );
   return ctx.__core;
-}
-
-// The animator decides which finger "owns" a newly pressed key with a closure inside transitionTo().
-function loadOwner(appHtml) {
-  const found = /^\s*const directOwner=(key=>\{.*\});$/m.exec(appHtml);
-  assert(found, "directOwner closure not found in the animator");
-  const make = vm.runInNewContext(`(nextStates => (${found[1]}))`, Object.create(null), { timeout: 1_000 });
-  return (key, states) => make(states)(key);
 }
 
 // ---------------------------------------------------------------- snapshot
@@ -120,7 +112,7 @@ function uiTexts(DATA) {
 function buildSnapshot() {
   const appHtml = readApp();
   const core = loadCore(appHtml);
-  const owner = loadOwner(appHtml);
+  const owner = core.keyOwner; // which finger the animator credits for a newly pressed key
   const DATA = readConst(appHtml, "DATA");
   const patterns = listPatterns(DATA);
   return {

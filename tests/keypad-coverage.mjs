@@ -36,6 +36,7 @@ vm.runInContext(
     fingerTarget,
     fingerStateMap,
     keyRoles,
+    keyOwner,
     diffTransition
   };`,
   context,
@@ -47,6 +48,7 @@ assert.equal(typeof core.validCombo, "function", "validCombo must be in the shor
 assert.equal(typeof core.activeFingers, "function", "activeFingers test seam");
 assert.equal(typeof core.fingerStateMap, "function", "fingerStateMap test seam");
 assert.equal(typeof core.keyRoles, "function", "keyRoles test seam");
+assert.equal(typeof core.keyOwner, "function", "keyOwner test seam");
 assert.equal(typeof core.diffTransition, "function", "diffTransition test seam");
 
 const expectedMidis = DATA.map((note) => note.midi);
@@ -179,13 +181,25 @@ for (const id of ["Ds4", "As5"]) {
   const gap = Math.hypot(states.L3.xy[0] - states.L2.xy[0], states.L3.xy[1] - states.L2.xy[1]);
   assert(gap >= 3.5, `${id} alt: L2/L3 fingertips overlap (gap ${gap.toFixed(2)})`);
 }
-// The animator (outside the testable core) decides when a pressed key lights up by finding the finger
-// that owns it. It must follow the same contact model: side keys 9·10 light up when R1 lands, and the
-// old 5·7→R1 / 9·10→L4 shortcuts must not come back.
-const ownerSrc = /const directOwner=key=>\{(.*?)\};/s.exec(html);
-assert(ownerSrc, "animator directOwner not found");
-assert(/\[9,10\]\.includes\(key\)&&nextStates\.R1\.active\)return "R1"/.test(ownerSrc[1]), "animator: side keys 9·10 must be owned by R1");
-assert(!/\[5,7\]/.test(ownerSrc[1]) && !/return "L4"/.test(ownerSrc[1]), "animator: stale 5·7→R1 / 9·10→L4 owner shortcuts must be gone");
+// The animator decides when a pressed key lights up by asking which finger owns it (keyOwner). It must follow
+// the same contact model: side keys 9·10 belong to R1 when R1 lands, the thumb owns hole 3 + register key 1,
+// the sliver (7) belongs to L3, and the old 5·7→R1 / 9·10→L4 shortcuts must not come back.
+{
+  const owner = (pattern, key) => core.keyOwner(key, core.fingerStateMap(pattern));
+  for (const pattern of [byId.get("Ds4").primary, byId.get("As5").primary, byId.get("Fs4").alternate, byId.get("Cs6").alternate]) {
+    for (const key of [9, 10].filter((k) => pattern.includes(k))) assert.equal(owner(pattern, key), "R1", `side key ${key} is owned by R1 (pattern ${pattern})`);
+  }
+  assert.equal(owner(byId.get("Ds4").alternate, 7), "L3", "the sliver (7) is owned by L3");
+  assert.equal(owner(byId.get("Ds4").alternate, 5), null, "ring cap 5 has no owner of its own (it is linked)");
+  assert.equal(owner([1, 3], 1), "LT", "register key 1 is owned by the thumb");
+  assert.equal(owner([3], 1), "LT", "thumb hole + register key close together under the thumb");
+  assert.equal(owner([17, 9, 10], 9), "R1");
+  assert.equal(owner([17, 9, 10], 10), "R1");
+  assert.equal(owner([15], 9), null, "side keys have no owner while R1 is up");
+  for (const pattern of [[9], [10], [9, 10], [17, 10, 9, 6], [5, 7]]) {
+    for (const key of [5, 7, 9, 10]) assert.notEqual(owner(pattern, key), "L4", `key ${key} is never owned by L4 (pattern ${pattern})`);
+  }
+}
 // The product's boot assertion lists the keys allowed to be "linked"; it must match the contact model,
 // otherwise the app throws at startup (the Node tests do not execute the boot code itself).
 const bootLinked = /role==="direct"((?:\|\|key===\d+)+),"linked 허용 키"/.exec(html);
