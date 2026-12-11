@@ -92,7 +92,7 @@ npm ci
 npm run build
 ```
 
-소스(`tools/view3d/src/`)는 역할별 모듈입니다: `data`(페이지에 박힌 음·손가락 표), `state`(설정·현재 음), `dom`(화면 요소), `hash`(주소 해시), `panel`(음 선택기·안내 패널), `scene`(three.js 장면·카메라), `model`(GLB 클립·키 색), `actions`(버튼·키보드), `loader`(모델 불러오기), `fingering`(이름·라벨), `main`(연결). 서로 돌려 import하지 않으며 `tests/view3d.mjs`가 이를 확인합니다.
+소스(`tools/view3d/src/`)는 역할별 모듈입니다: `data`(페이지에 박힌 음·손가락 표), `state`(설정·현재 음), `dom`(화면 요소), `hash`(주소 해시), `panel`(음 선택기·안내 패널), `scene`(three.js 장면·카메라), `model`(GLB 클립·키 색), `actions`(버튼·키보드), `loader`(모델 불러오기), `fingering`(이름·라벨), `main`(연결). 모듈끼리 서로를 불러오는 순환(A가 B를, B가 다시 A를 불러오는 식)이 없으며 `tests/view3d.mjs`가 이를 확인합니다.
 
 ### 현재 자동 검증 결과
 
