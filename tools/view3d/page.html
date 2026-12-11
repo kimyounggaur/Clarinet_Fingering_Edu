@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>클라리넷 운지 3D 보기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23b51f32%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 text-anchor=%22middle%22 fill=%22white%22%3E%E2%99%AA%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f2f5f7;--card:#fff;--ink:#17212b;--muted:#5f6f7b;--line:#d5dee4;--accent:#123d52;--accent-soft:#e5f1f4;
+  --pressed:#b51f32;--focus:#1d70b8;--stage-a:#ffffff;--stage-b:#e6ecf0;--shadow:0 14px 40px rgba(23,33,43,.1);--radius:20px;
+  --chalumeau-bg:#e8f3ee;--chalumeau-ink:#245642;--throat-bg:#fff3d6;--throat-ink:#7a5313;
+  --clarion-bg:#e8eef9;--clarion-ink:#284f86;--altissimo-bg:#f5e8f4;--altissimo-ink:#7a326f;
+}
+html[data-theme="dark"]{
+  --paper:#10161b;--card:#1a232b;--ink:#e8eef2;--muted:#a8bac7;--line:#40515e;--accent:#8fc9dc;--accent-soft:#203a45;
+  --focus:#74b9ff;--stage-a:#2a3843;--stage-b:#141b21;--shadow:0 16px 44px rgba(0,0,0,.32);
+  --chalumeau-bg:#193d30;--chalumeau-ink:#bce8d3;--throat-bg:#4a3618;--throat-ink:#ffe1a0;
+  --clarion-bg:#203856;--clarion-ink:#c7dcff;--altissimo-bg:#472342;--altissimo-ink:#f4c9ee;
+}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]){
+  --paper:#10161b;--card:#1a232b;--ink:#e8eef2;--muted:#a8bac7;--line:#40515e;--accent:#8fc9dc;--accent-soft:#203a45;
+  --focus:#74b9ff;--stage-a:#2a3843;--stage-b:#141b21;--shadow:0 16px 44px rgba(0,0,0,.32);
+  --chalumeau-bg:#193d30;--chalumeau-ink:#bce8d3;--throat-bg:#4a3618;--throat-ink:#ffe1a0;
+  --clarion-bg:#203856;--clarion-ink:#c7dcff;--altissimo-bg:#472342;--altissimo-ink:#f4c9ee;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{min-width:320px;min-height:100vh;min-height:100dvh;font-family:NanumGothic,"Noto Sans CJK KR","Apple SD Gothic Neo",system-ui,sans-serif;line-height:1.45}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.top{height:calc(56px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(clamp(10px,3vw,22px),env(safe-area-inset-right,0px)) 8px max(clamp(10px,3vw,22px),env(safe-area-inset-left,0px));background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top h1{margin:0;font-size:clamp(1rem,3.4vw,1.25rem);letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;font-size:.86rem;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px max(clamp(8px,2.6vw,22px),env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(clamp(8px,2.6vw,22px),env(safe-area-inset-left,0px));max-width:1240px;margin:auto}
+.stage{position:relative;height:min(62vh,640px);min-height:330px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:radial-gradient(ellipse at 45% 30%,var(--stage-a),var(--stage-b))}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.view-tools{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:none}
+.view-tools button{pointer-events:auto}
+.seg{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:800;font-size:.86rem}
+.seg[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.seg:disabled,.seg[aria-disabled="true"]{opacity:.55}
+.loading{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:18px;text-align:center;background:color-mix(in srgb,var(--card) 86%,transparent)}
+.loading[hidden]{display:none}
+.bar{width:min(320px,70vw);height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:auto}
+.bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.loading p{margin:0;font-weight:700;max-width:30rem}
+.pick{display:grid;gap:10px;justify-items:center}
+.pick[hidden]{display:none}
+.pick label{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;background:var(--accent);color:var(--card);font-weight:900;cursor:pointer}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+.panel{display:grid;gap:12px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+.badge{display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:999px;font-size:.76rem;font-weight:900}
+.badge[hidden]{display:none}
+.badge[data-register="chalumeau"]{background:var(--chalumeau-bg);color:var(--chalumeau-ink)}
+.badge[data-register="throat"]{background:var(--throat-bg);color:var(--throat-ink)}
+.badge[data-register="clarion"]{background:var(--clarion-bg);color:var(--clarion-ink)}
+.badge[data-register="altissimo"]{background:var(--altissimo-bg);color:var(--altissimo-ink)}
+.title{font-size:clamp(1.45rem,5vw,2.2rem);line-height:1.1;margin:6px 0 2px;letter-spacing:-.045em}
+.meta{margin:0;color:var(--muted);font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:.8rem;background:color-mix(in srgb,var(--pressed) 7%,var(--card));border-color:color-mix(in srgb,var(--pressed) 40%,var(--line))}
+.chip[data-hand="R"]{background:color-mix(in srgb,var(--accent) 8%,var(--card));border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.chip.support{opacity:.8}
+.linked{margin:8px 0 0;font-size:.82rem;color:var(--muted)}
+.legend{margin:8px 0 0;font-size:.78rem;color:var(--muted)}
+.legend b{display:inline-block;width:.8em;height:.8em;border-radius:3px;vertical-align:-1px;margin-right:3px}
+.notes h2,.opts h2{margin:0 0 8px;font-size:1rem}
+.note-group{margin-top:8px}
+.group-title{margin:0 0 5px;font-size:.76rem;font-weight:900;color:var(--muted);letter-spacing:.06em}
+.note-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px}
+.note-btn{position:relative;min-height:52px;padding:4px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:grid;place-content:center;line-height:1.1}
+.note-btn strong{font-size:.98rem}
+.note-btn span{font-size:.68rem;color:var(--muted)}
+.note-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.note-btn[aria-pressed="true"] span{color:inherit;opacity:.85}
+.alt-dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--pressed)}
+.opts .row{margin-top:6px}
+.opts p{margin:10px 0 0;font-size:.8rem;color:var(--muted)}
+.small{font-size:.78rem;color:var(--muted);margin:0}
+@media(max-width:959px){
+  .stage{position:sticky;top:calc(62px + env(safe-area-inset-top,0px));z-index:5;height:min(50vh,520px);min-height:300px}
+  /* 키보드(Tab)로 버튼을 옮겨 다닐 때 고정된 3D 화면 뒤로 숨지 않게 */
+  html{scroll-padding-top:calc(max(min(50vh,520px),300px) + 74px + env(safe-area-inset-top,0px))}
+}
+@media(max-width:959px) and (max-height:560px){
+  .stage{position:relative;top:auto;height:78vh;min-height:240px}
+  html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+}
+@media(min-width:960px){
+  .layout{grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);align-items:start}
+  .stage{position:sticky;top:calc(68px + env(safe-area-inset-top,0px));height:calc(100vh - 84px - env(safe-area-inset-top,0px));height:calc(100dvh - 84px - env(safe-area-inset-top,0px));min-height:480px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" id="backLink" href="clarinet_solfege_trainer.html">← 2D 트레이너</a>
+  <h1>클라리넷 운지 3D 보기</h1>
+</header>
+<main class="layout">
+  <section class="stage" id="stage" aria-label="3D 운지 화면">
+    <canvas id="view" role="img" aria-label="클라리넷과 양손 3D 화면"></canvas>
+    <div class="loading" id="loading">
+      <div class="bar"><span id="loadBar"></span></div>
+      <p id="loadText">3D 모델 불러오는 중…</p>
+      <div class="pick" id="pickBox" hidden>
+        <label>GLB 파일 직접 열기<input type="file" id="pickFile" accept=".glb,model/gltf-binary"></label>
+        <p class="small" id="pickText">clarinet_hands_fingering_web.glb (약 7MB)</p>
+      </div>
+    </div>
+    <div class="view-tools" role="group" aria-label="시점">
+      <button class="seg" type="button" data-view="front" aria-pressed="true">정면</button>
+      <button class="seg" type="button" data-view="left" aria-pressed="false">왼손</button>
+      <button class="seg" type="button" data-view="right" aria-pressed="false">오른손</button>
+      <button class="seg" type="button" data-view="back" aria-pressed="false">뒤(엄지)</button>
+    </div>
+  </section>
+  <div class="panel">
+    <section class="card" aria-labelledby="noteTitle">
+      <span class="badge" id="regBadge" hidden></span>
+      <h2 class="title" id="noteTitle">대기 자세</h2>
+      <p class="meta" id="noteMeta"></p>
+      <div class="row">
+        <button class="seg" type="button" id="prevBtn" aria-keyshortcuts="ArrowLeft">◀ 이전 음</button>
+        <button class="seg" type="button" id="nextBtn" aria-keyshortcuts="ArrowRight">다음 음 ▶</button>
+        <button class="seg" type="button" id="altBtn" aria-pressed="false" aria-disabled="true">기본 운지</button>
+      </div>
+      <ul class="chips" id="fingerChips" aria-label="사용하는 손가락"></ul>
+      <p class="linked" id="linkedText"></p>
+      <p class="legend"><b style="background:#c8102e"></b>누르는 키 <b style="background:#f07a82;margin-left:8px"></b>함께 닫히는 연동 키 · 끌어서 돌리고, 두 손가락이나 휠로 확대해요.</p>
+    </section>
+    <section class="card notes" aria-labelledby="pickerTitle">
+      <h2 id="pickerTitle">음 고르기</h2>
+      <div id="notePicker" role="group" aria-label="음 선택"></div>
+      <p class="small" style="margin-top:8px">빨간 점 = 대체 운지가 있는 음. 키보드 ← → 로 반음씩 이동해요.</p>
+    </section>
+    <section class="card opts" aria-labelledby="optsTitle">
+      <h2 id="optsTitle">보기 설정</h2>
+      <div class="row" role="group" aria-label="전환 속도">
+        <button class="seg" type="button" data-speed="normal">전환 보통</button>
+        <button class="seg" type="button" data-speed="slow">천천히</button>
+        <button class="seg" type="button" data-speed="instant">즉시</button>
+      </div>
+      <div class="row">
+        <button class="seg" type="button" id="sleeveBtn" aria-pressed="true">소매 보임</button>
+        <button class="seg" type="button" id="keyBtn" aria-pressed="true">누른 키 강조 켬</button>
+      </div>
+      <p>손가락 배정은 실제 연주 기준이에요. 사이드 키 3·4는 오른손 검지 옆면, 슬리버 키는 왼손 약지로 누르고, 1·2번 사이 캡은 링에 따라 함께 닫혀요. 3D 키 위치는 표준 보엠식 배치를 근사한 모델이에요.</p>
+      <p class="small" id="buildInfo"></p>
+    </section>
+  </div>
+</main>
+<div class="sr-only" aria-live="polite" id="live"></div>
+<script type="application/json" id="notesData">/*NOTES*/</script>
+<script type="application/json" id="fingerData">/*FINGERS*/</script>
+<script type="module">/*BUNDLE*/</script>
+</body>
+</html>

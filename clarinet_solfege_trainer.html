@@ -46,6 +46,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,dialog:focus-visib
 .brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:var(--pressed);color:#fff;font-weight:900;font-size:1.2rem;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
 .brand h1{font-size:clamp(1rem,3vw,1.3rem);letter-spacing:-.04em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{min-width:44px;height:44px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font-size:1.2rem}
+.header-actions{display:flex;flex:0 0 auto;align-items:center;gap:8px}
+.view3d-link{display:inline-flex;align-items:center;justify-content:center;padding:0 12px;color:var(--ink);text-decoration:none;font-size:.88rem;font-weight:850;white-space:nowrap}
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px clamp(10px,2.6vw,24px)}
 .main>*{min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -148,7 +150,7 @@ body.settings-fallback{overflow:hidden}body.settings-fallback:before{content:"";
 <div class="app" id="app">
   <header class="app-header">
     <div class="brand"><span class="brand-mark" aria-hidden="true">♪</span><h1>클라리넷 운지 트레이너</h1></div>
-    <button class="icon-btn" id="settingsOpen" type="button" aria-label="설정 열기">⚙</button>
+    <div class="header-actions"><a class="icon-btn view3d-link" id="view3dLink" href="clarinet_3d_view.html" aria-label="3D 보기: 지금 운지를 3D 손 모델로 열기">3D 보기</a><button class="icon-btn" id="settingsOpen" type="button" aria-label="설정 열기">⚙</button></div>
   </header>
   <main class="main">
     <nav class="mode-bar card" aria-label="학습 모드">
@@ -304,29 +306,32 @@ function equivalentMessage(octave,digit,acc){
 /* [3] FINGER — pure contact model */
 /* TESTABLE_FINGER_CORE_START */
 const FINGER_ORDER=Object.freeze(["LT","L1","L2","L3","L4","R1","R2","R3","R4"]);
-const PRIORITY=Object.freeze({LT:[1,3],L1:[4,0,2],L2:[8],L3:[13],L4:[10,9,11,12,14,15,16],R1:[17,5,7,6],R2:[18,19],R3:[20],R4:[21,22,23,24]});
+/* 손가락 배정은 PRIORITY 표 한 곳에서만 정한다. 활성 손가락, 누르는 키, 키 역할(직접/연동), 애니메이터의 담당 손가락이 모두 이 표에서 나온다. */
+/* 손가락은 물리적으로 닿는 키만 누른다: 키 9·10(아래 사이드 키)=오른손 검지 옆면, 7(왼손 슬리버)=왼손 약지, 5(1·2번 링 사이 캡)=링 연동 */
+const PRIORITY=Object.freeze({LT:[1,3],L1:[4,0,2],L2:[8],L3:[13,7],L4:[11,12,14,15,16],R1:[17,10,9,6],R2:[18,19],R3:[20],R4:[21,22,23,24]});
+/* 한 손가락이 키 두 개를 함께 누른다: 왼손 엄지=엄지 구멍(3)+레지스터 키(1), 오른손 검지 옆면=사이드 키 3·4(9·10) */
+const MULTI_PRESS=Object.freeze({LT:[1,3],R1:[9,10]});
+/* 구멍(링) 키를 누르는 손가락 끝은 구멍 한가운데(x)를 짚는다 */
+const HOLE_X=Object.freeze({4:2.8,8:2.8,13:2.8,17:-3.1,18:-3.1,20:-3.1});
+/* 화면에 쓰는 손가락 이름 (2D 안내 칩, 3D 보기의 패널도 이 이름을 쓴다) */
+const FINGER_LABELS=Object.freeze({LT:"왼손 엄지",L1:"왼손 검지",L2:"왼손 중지",L3:"왼손 약지",L4:"왼손 새끼",RT:"오른손 엄지(지지)",R1:"오른손 검지",R2:"오른손 중지",R3:"오른손 약지",R4:"오른손 새끼"});
 const REST=Object.freeze({LT:[-12.7,1.5],L1:[7.2,2.7],L2:[7.6,12.7],L3:[7.6,18.9],L4:[8.5,25],R1:[-7.7,35.2],R2:[-7.7,41.6],R3:[-7.7,50.1],R4:[-8.4,58.4]});
 function center(i){const [x,y,w,h]=COMPONENTS[i];return [x+w/2,y+h/2]}
+/* 24번은 15·16번과 함께 쓰이면 연동으로 닫히므로 오른손 새끼가 누르지 않는다 */
+const pressable=(finger,id,p)=>!(finger==="R4"&&id===24&&(p.has(15)||p.has(16)));
 function activeFingers(pattern){
-  const p=new Set(pattern),out=new Set();
-  if([1,3].some(id=>p.has(id)))out.add("LT");
-  if([0,2,4].some(id=>p.has(id)))out.add("L1");
-  if(p.has(8))out.add("L2");if(p.has(13))out.add("L3");
-  if([9,10,11,12,14,15,16].some(id=>p.has(id)))out.add("L4");
-  if([5,6,7,17].some(id=>p.has(id)))out.add("R1");
-  if([18,19].some(id=>p.has(id)))out.add("R2");if(p.has(20))out.add("R3");
-  if([21,22,23].some(id=>p.has(id))||(p.has(24)&&!p.has(15)&&!p.has(16)))out.add("R4");
-  return FINGER_ORDER.filter(f=>out.has(f));
+  const p=new Set(pattern);
+  return FINGER_ORDER.filter(f=>PRIORITY[f].some(id=>p.has(id)&&pressable(f,id,p)));
 }
 function fingerTarget(finger,pattern,active){
   if(!active)return {key:null,xy:REST[finger]};
-  const p=new Set(pattern);let chosen=null;
-  for(const id of PRIORITY[finger]){if(!p.has(id))continue;if(finger==="R4"&&id===24&&(p.has(15)||p.has(16)))continue;chosen=id;break}
+  const p=new Set(pattern),chosen=PRIORITY[finger].find(id=>p.has(id)&&pressable(finger,id,p))??null;
   if(chosen===null)return {key:null,xy:REST[finger]};
   let [cx,cy]=center(chosen);
-  if(["L1","L2","L3"].includes(finger)&&[4,8,13].includes(chosen))cx=2.8;
-  else if(["R1","R2","R3"].includes(finger)&&[17,18,20].includes(chosen))cx=-3.1;
+  if(chosen in HOLE_X)cx=HOLE_X[chosen];
   else if(finger==="LT")cx-=.5;else if(finger.startsWith("L"))cx+=1.1;else cx-=1.1;
+  /* 슬리버(7)는 2번 링 옆에서 3번 구멍 쪽으로 뻗은 키: 약지는 아래쪽 끝을 누르므로 중지(2번 링) 끝과 겹치지 않게 그린다 */
+  if(finger==="L3"&&chosen===7)cy=COMPONENTS[7][1]+COMPONENTS[7][3]-.6;
   return {key:chosen,xy:[cx,cy]};
 }
 function fingerStateMap(pattern){
@@ -336,10 +341,15 @@ function fingerStateMap(pattern){
 }
 function keyRoles(pattern){
   const states=fingerStateMap(pattern),direct=new Set(Object.values(states).filter(s=>s.active&&s.key!=null).map(s=>s.key));
-  if(states.LT.active)[1,3].forEach(k=>{if(pattern.includes(k))direct.add(k)});
-  if(states.R1.active)[5,7].forEach(k=>{if(pattern.includes(k))direct.add(k)});
-  if(states.L4.active)[9,10].forEach(k=>{if(pattern.includes(k))direct.add(k)});
+  for(const [finger,keys] of Object.entries(MULTI_PRESS))if(states[finger].active)keys.forEach(k=>{if(pattern.includes(k))direct.add(k)});
   return new Map(pattern.map(k=>[k,direct.has(k)?"direct":"linked"]));
+}
+/* 새로 눌린 키를 누르는 손가락: 그 키를 직접 짚는 손가락, 없으면 키 두 개를 함께 누르는 손가락(엄지·검지 옆면). 없으면 null */
+function keyOwner(key,states){
+  const exact=Object.entries(states).find(([,s])=>s.key===key)?.[0];
+  if(exact)return exact;
+  for(const [finger,keys] of Object.entries(MULTI_PRESS))if(keys.includes(key)&&states[finger].active)return finger;
+  return null;
 }
 function diffTransition(prevPattern,nextPattern,currentXY=null){
   const prev=fingerStateMap(prevPattern),next=fingerStateMap(nextPattern),moves=[];
@@ -349,7 +359,6 @@ function diffTransition(prevPattern,nextPattern,currentXY=null){
 }
 /* TESTABLE_FINGER_CORE_END */
 
-const FINGER_LABELS=Object.freeze({LT:"왼손 엄지",L1:"왼손 검지",L2:"왼손 중지",L3:"왼손 약지",L4:"왼손 새끼",RT:"오른손 엄지(지지)",R1:"오른손 검지",R2:"오른손 중지",R3:"오른손 약지",R4:"오른손 새끼"});
 const STARTS=Object.freeze({LT:[-15.9,3.1],L1:[16.4,3],L2:[18.2,10.1],L3:[18.4,17.4],L4:[16.7,23.9],R1:[-16.3,35.4],R2:[-18.2,42],R3:[-18,49.4],R4:[-16.2,55.7]});
 
 /* TESTABLE_LEARNING_CORE_START */
@@ -474,10 +483,9 @@ const animator={
       const addKeyEvent=(id,role,delay,duration)=>this.keyEvents.push({id,role,t0:now+delay,duration,fired:false});
       for(const key of diff.keysOff){const owner=Object.entries(prevStates).find(([,fingerState])=>fingerState.key===key)?.[0],move=owner?moveByFinger.get(owner):null,delay=move?.type==="RELEASE"?(40*(releaseOrder.get(owner)||0))*scale:0;addKeyEvent(key,null,delay,100*scale)}
       for(const key of diff.keysOffSlide)addKeyEvent(key,null,140*scale,100*scale);
-      const directOwner=key=>{const exact=Object.entries(nextStates).find(([,fingerState])=>fingerState.key===key)?.[0];if(exact)return exact;if([1,3].includes(key)&&nextStates.LT.active)return "LT";if([5,7].includes(key)&&nextStates.R1.active)return "R1";if([9,10].includes(key)&&nextStates.L4.active)return "L4";return null};
       const contactDelay=move=>move?.type==="PRESS"?(120+55*(pressOrder.get(move.finger)||0)+.85*180)*scale:move?.type==="SLIDE"?(80+.96*280)*scale:0;
       const slideContacts=diff.moves.filter(move=>move.type==="SLIDE").map(move=>contactDelay(move)),firstContact=presses.length?Math.min(...presses.map(move=>contactDelay(move))):slideContacts.length?Math.min(...slideContacts):0;
-      for(const key of diff.keysOn){const role=diff.roles.get(key);if(role==="linked")addKeyEvent(key,role,firstContact,150*scale);else{const owner=directOwner(key),move=owner?moveByFinger.get(owner):null;addKeyEvent(key,role,contactDelay(move),120*scale)}}
+      for(const key of diff.keysOn){const role=diff.roles.get(key);if(role==="linked")addKeyEvent(key,role,firstContact,150*scale);else{const owner=keyOwner(key,nextStates),move=owner?moveByFinger.get(owner):null;addKeyEvent(key,role,contactDelay(move),120*scale)}}
       this.keyEvents.sort((a,b)=>a.t0-b.t0);
     }
     this.running=this.tweens.length>0||this.keyEvents.length>0;this.apply(now);if(this.running)this.raf=requestAnimationFrame(t=>this.tick(t));
@@ -659,6 +667,7 @@ function chooseQuick(kind){if(kind==="low-natural")setSelector({octave:4,acciden
 function updateHash(){
   const params=new URLSearchParams();if(state.mode==="quiz"){params.set("mode","quiz");params.set("bank",state.quiz?.bank||"low")}else if(state.mode==="melody"){params.set("mode","melody");params.set("song",state.melody?.songId||"airplane")}else{const note=currentNote();if(note)params.set("note",note.id);params.set("instrument",state.instrument);if(state.useAlternate)params.set("alt","1")}
   const hash=params.toString();const next=`${location.pathname}${location.search}${hash?`#${hash}`:""}`;try{history.replaceState(null,"",next)}catch{location.hash=hash}
+  const link3d=document.getElementById("view3dLink");if(link3d)link3d.href=`clarinet_3d_view.html${state.mode==="free"&&hash?`#${hash}`:""}`;
 }
 function restoreHash(){
   const params=new URLSearchParams(location.hash.replace(/^#/,"")),mode=params.get("mode");
@@ -778,7 +787,7 @@ function bindEvents(){
 /* [12] BOOT + ASSERTIONS */
 function assertBootData(){
   const assert=(condition,message)=>{if(!condition)throw new Error(`부팅 어설션 실패: ${message}`)};assert(DATA.length===42,"DATA 42");assert(DATA.filter(note=>note.alternate).length===19,"대체 운지 19");assert(DATA[0].midi===52&&DATA[DATA.length-1].midi===93,"MIDI 범위");assert(DATA.every((note,index)=>note.midi===52+index),"MIDI 연속");assert(COMPONENTS.length===25,"키 25");assert(DATA.every(note=>note.primary.every(key=>Number.isInteger(key)&&key>=0&&key<=24)),"키 범위");assert(new Set(DATA.map(note=>note.id)).size===42,"id 고유");assert(["clarinet","trumpet"].includes(state.timbre),"합성 음색");
-  const reachable=new Set();for(const octave of [3,4,5,6])for(const digit of [1,2,3,4,5,6,7])for(const acc of ["flat","natural","sharp"])if(validCombo(octave,digit,acc))reachable.add(midiFromButton(octave,digit,acc));assert(reachable.size===42,"키패드 42음 도달");assert(activeFingers([2]).join()==="L1","키 2는 L1");assert(keyRoles([3,4,8,11,12,13]).get(12)==="linked","키 12 linked");assert(keyRoles([3,4,8,13,15,17,18,20,24]).get(24)==="linked","키 24 linked");for(const note of DATA)for(const pattern of [note.primary,note.alternate].filter(Boolean))for(const [key,role] of keyRoles(pattern))assert(role==="direct"||key===12||key===24,"linked 허용 키");
+  const reachable=new Set();for(const octave of [3,4,5,6])for(const digit of [1,2,3,4,5,6,7])for(const acc of ["flat","natural","sharp"])if(validCombo(octave,digit,acc))reachable.add(midiFromButton(octave,digit,acc));assert(reachable.size===42,"키패드 42음 도달");assert(activeFingers([2]).join()==="L1","키 2는 L1");assert(keyRoles([3,4,8,11,12,13]).get(12)==="linked","키 12 linked");assert(keyRoles([3,4,8,13,15,17,18,20,24]).get(24)==="linked","키 24 linked");assert(keyRoles([3,4,5,7,8]).get(5)==="linked","키 5 linked");assert(activeFingers([3,4,8,10]).join()==="LT,L1,L2,R1","키 10은 R1");for(const note of DATA)for(const pattern of [note.primary,note.alternate].filter(Boolean))for(const [key,role] of keyRoles(pattern))assert(role==="direct"||key===5||key===12||key===24,"linked 허용 키");
 }
 function boot(){
   assertBootData();restoreHash();createScene();createKeypad();bindEvents();setTheme();

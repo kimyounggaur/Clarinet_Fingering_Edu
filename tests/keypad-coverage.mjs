@@ -1,100 +1,10 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import vm from "node:vm";
+import { markedCode, readApp, readConst, toHost } from "./helpers/app-source.mjs";
 
-const APP_URL = new URL("../clarinet_solfege_trainer.html", import.meta.url);
-
-function readRequired(url) {
-  assert(fs.existsSync(url), `product HTML not found: ${url.pathname}`);
-  return fs.readFileSync(url, "utf8");
-}
-
-function initializerFor(text, name) {
-  const declaration = new RegExp(`\\bconst\\s+${name}\\s*=`, "g");
-  const matches = [...text.matchAll(declaration)];
-  assert.equal(matches.length, 1, `expected exactly one const ${name}`);
-  const start = matches[0].index + matches[0][0].length;
-  let quote = null;
-  let escaped = false;
-  let lineComment = false;
-  let blockComment = false;
-  let depth = 0;
-  for (let index = start; index < text.length; index += 1) {
-    const char = text[index];
-    const next = text[index + 1];
-    if (lineComment) {
-      if (char === "\n") lineComment = false;
-      continue;
-    }
-    if (blockComment) {
-      if (char === "*" && next === "/") {
-        blockComment = false;
-        index += 1;
-      }
-      continue;
-    }
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (char === "\\") escaped = true;
-      else if (char === quote) quote = null;
-      continue;
-    }
-    if (char === "/" && next === "/") {
-      lineComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === "/" && next === "*") {
-      blockComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === '"' || char === "'" || char === "`") quote = char;
-    else if (char === "[" || char === "{" || char === "(") depth += 1;
-    else if (char === "]" || char === "}" || char === ")") depth -= 1;
-    else if (char === ";" && depth === 0) return text.slice(start, index).trim();
-  }
-  assert.fail(`could not extract const ${name}`);
-}
-
-function evaluateInitializer(text, name) {
-  return vm.runInNewContext(`(${initializerFor(text, name)})`, Object.create(null), {
-    filename: `clarinet_solfege_trainer.html:${name}`,
-    timeout: 1_000,
-  });
-}
-
-function markedCode(html, startMark, endMark) {
-  const start = html.indexOf(startMark);
-  const end = html.indexOf(endMark);
-  assert(start >= 0 && end > start, `missing or reversed marker pair: ${startMark}`);
-  assert.equal(
-    html.indexOf(startMark, start + startMark.length),
-    -1,
-    `duplicate marker: ${startMark}`,
-  );
-  assert.equal(
-    html.indexOf(endMark, end + endMark.length),
-    -1,
-    `duplicate marker: ${endMark}`,
-  );
-  return html.slice(start + startMark.length, end);
-}
-
-function toHost(value) {
-  if (value === null || typeof value !== "object") return value;
-  const tag = Object.prototype.toString.call(value);
-  if (tag === "[object Set]") return Array.from(value, toHost);
-  if (tag === "[object Map]") {
-    return Array.from(value, ([key, entry]) => [toHost(key), toHost(entry)]);
-  }
-  if (Array.isArray(value)) return Array.from(value, toHost);
-  return Object.fromEntries(Object.keys(value).map((key) => [key, toHost(value[key])]));
-}
-
-const html = readRequired(APP_URL);
-const DATA = toHost(evaluateInitializer(html, "DATA"));
-const COMPONENTS = toHost(evaluateInitializer(html, "COMPONENTS"));
+const html = readApp();
+const DATA = readConst(html, "DATA");
+const COMPONENTS = readConst(html, "COMPONENTS");
 const shortcutCode = markedCode(
   html,
   "/* TESTABLE_SHORTCUT_CORE_START */",
@@ -126,6 +36,7 @@ vm.runInContext(
     fingerTarget,
     fingerStateMap,
     keyRoles,
+    keyOwner,
     diffTransition
   };`,
   context,
@@ -137,6 +48,7 @@ assert.equal(typeof core.validCombo, "function", "validCombo must be in the shor
 assert.equal(typeof core.activeFingers, "function", "activeFingers test seam");
 assert.equal(typeof core.fingerStateMap, "function", "fingerStateMap test seam");
 assert.equal(typeof core.keyRoles, "function", "keyRoles test seam");
+assert.equal(typeof core.keyOwner, "function", "keyOwner test seam");
 assert.equal(typeof core.diffTransition, "function", "diffTransition test seam");
 
 const expectedMidis = DATA.map((note) => note.midi);
@@ -197,8 +109,32 @@ assert(active([3, 4, 8, 13, 17, 18, 20, 24]).includes("R4"));
 const keyRole = (pattern, keyId) => core.keyRoles(pattern).get(keyId);
 assert.equal(keyRole([1, 3], 3), "direct", "LT directly covers keys 1 and 3");
 assert.equal(keyRole([3, 4, 8, 13, 17, 19], 19), "direct", "key 19 belongs to R2");
-assert.equal(keyRole([3, 4, 5, 7, 8], 7), "direct", "R1 covers the 5+7 pair");
-assert.equal(keyRole([3, 9, 10], 9), "direct", "L4 covers the 9+10 pair");
+assert.equal(keyRole([3, 4, 5, 7, 8], 7), "direct", "L3 presses the left sliver key 7");
+assert.equal(keyRole([3, 4, 5, 7, 8], 5), "linked", "cap 5 closes with rings 1·2 (no finger)");
+assert.equal(keyRole([3, 9, 10], 9), "direct", "the side of R1 covers the 9+10 pair");
+assert.equal(keyRole([3, 9, 10], 10), "direct", "the side of R1 covers the 9+10 pair");
+
+// Fingerings whose finger was physically impossible before (left pinky on the right-side trill keys,
+// right index on the left-hand sliver mechanism). Each finger may only press keys on its own side.
+const byId = new Map(DATA.map((note) => [note.id, note]));
+assert.deepStrictEqual(active(byId.get("Ds4").primary), ["LT", "L1", "L2", "R1"], "D♯4: lowest side key by R1");
+assert.deepStrictEqual(active(byId.get("As5").primary), ["LT", "L1", "L2", "R1"], "A♯5: lowest side key by R1");
+assert.deepStrictEqual(active(byId.get("Fs4").alternate), ["LT", "R1"], "F♯4 alt: side keys 3·4 by R1");
+assert.deepStrictEqual(active(byId.get("Cs6").alternate), ["LT", "R1"], "C♯6 alt: side keys 3·4 by R1");
+assert.deepStrictEqual(active(byId.get("Ds4").alternate), ["LT", "L1", "L2", "L3"], "D♯4 alt: sliver key by L3");
+assert.deepStrictEqual(active(byId.get("As5").alternate), ["LT", "L1", "L2", "L3"], "A♯5 alt: sliver key by L3");
+const REACH = {
+  LT: [1, 3], L1: [0, 2, 4], L2: [8], L3: [7, 13], L4: [11, 12, 14, 15, 16],
+  R1: [6, 9, 10, 17], R2: [18, 19], R3: [20], R4: [21, 22, 23, 24],
+};
+for (const note of DATA) {
+  for (const pattern of [note.primary, note.alternate].filter(Boolean)) {
+    for (const [finger, state] of Object.entries(core.fingerStateMap(pattern))) {
+      if (state.key == null) continue;
+      assert(REACH[finger].includes(state.key), `${note.id}: ${finger} cannot reach key ${state.key}`);
+    }
+  }
+}
 assert.equal(keyRole([3, 4, 8, 11, 12, 13], 12), "linked", "11→12 linkage");
 assert.equal(
   keyRole([3, 4, 8, 13, 15, 17, 18, 20, 24], 24),
@@ -231,12 +167,45 @@ for (const note of DATA) {
     const roles = core.keyRoles(pattern);
     assert.equal(roles.size, pattern.length, `${note.id} role coverage`);
     for (const [keyId, role] of roles) {
-      assert(role === "direct" || keyId === 12 || keyId === 24);
+      assert(role === "direct" || keyId === 5 || keyId === 12 || keyId === 24);
       if (role === "linked") linkedSeen.add(keyId);
     }
   }
 }
-assert.deepStrictEqual([...linkedSeen].sort((a, b) => a - b), [12, 24]);
+assert.deepStrictEqual([...linkedSeen].sort((a, b) => a - b), [5, 12, 24]);
+// L3 on the sliver (key 7) is drawn at the sliver's lower end, clearly apart from L2 on ring 2,
+// so the two fingertips do not sit on top of each other in the 2D scene.
+for (const id of ["Ds4", "As5"]) {
+  const states = core.fingerStateMap(byId.get(id).alternate);
+  assert.strictEqual(states.L3.key, 7, `${id} alt: L3 presses the sliver`);
+  const gap = Math.hypot(states.L3.xy[0] - states.L2.xy[0], states.L3.xy[1] - states.L2.xy[1]);
+  assert(gap >= 3.5, `${id} alt: L2/L3 fingertips overlap (gap ${gap.toFixed(2)})`);
+}
+// The animator decides when a pressed key lights up by asking which finger owns it (keyOwner). It must follow
+// the same contact model: side keys 9·10 belong to R1 when R1 lands, the thumb owns hole 3 + register key 1,
+// the sliver (7) belongs to L3, and the old 5·7→R1 / 9·10→L4 shortcuts must not come back.
+{
+  const owner = (pattern, key) => core.keyOwner(key, core.fingerStateMap(pattern));
+  for (const pattern of [byId.get("Ds4").primary, byId.get("As5").primary, byId.get("Fs4").alternate, byId.get("Cs6").alternate]) {
+    for (const key of [9, 10].filter((k) => pattern.includes(k))) assert.equal(owner(pattern, key), "R1", `side key ${key} is owned by R1 (pattern ${pattern})`);
+  }
+  assert.equal(owner(byId.get("Ds4").alternate, 7), "L3", "the sliver (7) is owned by L3");
+  assert.equal(owner(byId.get("Ds4").alternate, 5), null, "ring cap 5 has no owner of its own (it is linked)");
+  assert.equal(owner([1, 3], 1), "LT", "register key 1 is owned by the thumb");
+  assert.equal(owner([3], 1), "LT", "thumb hole + register key close together under the thumb");
+  assert.equal(owner([17, 9, 10], 9), "R1");
+  assert.equal(owner([17, 9, 10], 10), "R1");
+  assert.equal(owner([15], 9), null, "side keys have no owner while R1 is up");
+  for (const pattern of [[9], [10], [9, 10], [17, 10, 9, 6], [5, 7]]) {
+    for (const key of [5, 7, 9, 10]) assert.notEqual(owner(pattern, key), "L4", `key ${key} is never owned by L4 (pattern ${pattern})`);
+  }
+}
+// The product's boot assertion lists the keys allowed to be "linked"; it must match the contact model,
+// otherwise the app throws at startup (the Node tests do not execute the boot code itself).
+const bootLinked = /role==="direct"((?:\|\|key===\d+)+),"linked 허용 키"/.exec(html);
+assert(bootLinked, "boot assertion for linked keys not found");
+const bootAllowed = [...bootLinked[1].matchAll(/key===(\d+)/g)].map((m) => Number(m[1])).sort((a, b) => a - b);
+assert.deepStrictEqual(bootAllowed, [...linkedSeen].sort((a, b) => a - b), "boot assertion must allow exactly the linked keys");
 
 const byMidi = new Map(DATA.map((note) => [note.midi, note]));
 const c4 = byMidi.get(60).primary;

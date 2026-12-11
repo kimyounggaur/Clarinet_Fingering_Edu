@@ -1,104 +1,11 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import vm from "node:vm";
-
-const APP_URL = new URL("../clarinet_solfege_trainer.html", import.meta.url);
-const SOURCE_URL = new URL(
-  "../01%20Source/clarinet_standard_fingering_chart.html",
-  import.meta.url,
-);
-
-function readRequired(url, label) {
-  assert(fs.existsSync(url), `${label} not found: ${url.pathname}`);
-  return fs.readFileSync(url, "utf8");
-}
-
-function initializerFor(text, name, label) {
-  const declaration = new RegExp(`\\bconst\\s+${name}\\s*=`, "g");
-  const matches = [...text.matchAll(declaration)];
-  assert.equal(
-    matches.length,
-    1,
-    `${label} must contain exactly one const ${name} declaration`,
-  );
-
-  const start = matches[0].index + matches[0][0].length;
-  let quote = null;
-  let escaped = false;
-  let lineComment = false;
-  let blockComment = false;
-  let depth = 0;
-
-  for (let index = start; index < text.length; index += 1) {
-    const char = text[index];
-    const next = text[index + 1];
-
-    if (lineComment) {
-      if (char === "\n") lineComment = false;
-      continue;
-    }
-    if (blockComment) {
-      if (char === "*" && next === "/") {
-        blockComment = false;
-        index += 1;
-      }
-      continue;
-    }
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (char === "\\") escaped = true;
-      else if (char === quote) quote = null;
-      continue;
-    }
-    if (char === "/" && next === "/") {
-      lineComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === "/" && next === "*") {
-      blockComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === '"' || char === "'" || char === "`") {
-      quote = char;
-      continue;
-    }
-    if (char === "[" || char === "{" || char === "(") depth += 1;
-    else if (char === "]" || char === "}" || char === ")") depth -= 1;
-    else if (char === ";" && depth === 0) return text.slice(start, index).trim();
-  }
-
-  assert.fail(`${label}: could not find the end of const ${name}`);
-}
-
-function evaluateInitializer(source, label) {
-  return vm.runInNewContext(`(${source})`, Object.create(null), {
-    filename: label,
-    timeout: 1_000,
-  });
-}
-
-function toHost(value) {
-  if (value === null || typeof value !== "object") return value;
-  const tag = Object.prototype.toString.call(value);
-  if (tag === "[object Set]") return Array.from(value, toHost);
-  if (tag === "[object Map]") {
-    return Array.from(value, ([key, entry]) => [toHost(key), toHost(entry)]);
-  }
-  if (Array.isArray(value)) return Array.from(value, toHost);
-  return Object.fromEntries(
-    Object.keys(value).map((key) => [key, toHost(value[key])]),
-  );
-}
+import { APP_URL, SOURCE_URL, readConst, readRequired } from "./helpers/app-source.mjs";
 
 function readConstants(html, label) {
   return Object.fromEntries(
     ["COMPONENTS", "ROUND_IDS", "HORIZONTAL_IDS", "DATA", "REGISTER"].map(
-      (name) => [
-        name,
-        toHost(evaluateInitializer(initializerFor(html, name, label), `${label}:${name}`)),
-      ],
+      (name) => [name, readConst(html, name, label)],
     ),
   );
 }

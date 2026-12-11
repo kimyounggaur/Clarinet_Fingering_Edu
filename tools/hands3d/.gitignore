@@ -1,0 +1,10 @@
+# files the scripts in source/ create
+source/tmp/
+source/__pycache__/
+source/sdf_eval
+source/sdf_eval.exe
+*.blend
+*.blend1
+*.npz
+*.pkl
+node_modules/

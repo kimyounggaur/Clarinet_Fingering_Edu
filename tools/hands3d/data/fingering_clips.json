@@ -1,0 +1,2300 @@
+{
+ "about": "클라리넷 운지 3D 손 포즈 목록. 클립 이름 = 앱 DATA의 id (대체 운지는 _alt). finger_state 값: 누르는 키 번호, hover(들고 대기), rest(오른손 엄지받침).",
+ "coordinate_system": "glTF 좌표: +Y = 위(마우스피스 쪽), +Z = 악기 앞면(톤홀이 보이는 관객 쪽), +X = 연주자의 왼쪽. 단위 m.",
+ "clips": {
+  "rest": {
+   "display": "rest",
+   "pattern": [],
+   "kind": "rest",
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "hover",
+    "L_index": "hover",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.17,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 5.7,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.09,
+   "app_finger_differences": []
+  },
+  "E3": {
+   "display": "E3",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    15,
+    17,
+    18,
+    20,
+    24
+   ],
+   "kind": "primary",
+   "midi": 52,
+   "linked_keys": [
+    24
+   ],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "15",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.48,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 8.3,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.13,
+   "app_finger_differences": []
+  },
+  "E3_alt": {
+   "display": "E3 (대체)",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    17,
+    18,
+    20,
+    23
+   ],
+   "kind": "alternate",
+   "midi": 52,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "23"
+   },
+   "wrist_shift_cm": {
+    "L": 0.34,
+    "R": 0.69
+   },
+   "wrist_turn_deg": {
+    "L": 6.4,
+    "R": 6.3
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "F3": {
+   "display": "F3",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    17,
+    18,
+    20,
+    24
+   ],
+   "kind": "primary",
+   "midi": 53,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "24"
+   },
+   "wrist_shift_cm": {
+    "L": 0.34,
+    "R": 0.87
+   },
+   "wrist_turn_deg": {
+    "L": 6.4,
+    "R": 7.0
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "F3_alt": {
+   "display": "F3 (대체)",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    14,
+    17,
+    18,
+    20
+   ],
+   "kind": "alternate",
+   "midi": 53,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "14",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.54,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 8.8,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.13,
+   "app_finger_differences": []
+  },
+  "Fs3": {
+   "display": "F♯3 / G♭3",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    16,
+    17,
+    18,
+    20,
+    24
+   ],
+   "kind": "primary",
+   "midi": 54,
+   "linked_keys": [
+    24
+   ],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "16",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.25,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 6.0,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "Fs3_alt": {
+   "display": "F♯3 / G♭3 (대체)",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    17,
+    18,
+    20,
+    21
+   ],
+   "kind": "alternate",
+   "midi": 54,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "21"
+   },
+   "wrist_shift_cm": {
+    "L": 0.34,
+    "R": 0.25
+   },
+   "wrist_turn_deg": {
+    "L": 6.4,
+    "R": 2.4
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "G3": {
+   "display": "G3",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    17,
+    18,
+    20
+   ],
+   "kind": "primary",
+   "midi": 55,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.34,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 6.4,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "Gs3": {
+   "display": "G♯3 / A♭3",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    17,
+    18,
+    20,
+    22
+   ],
+   "kind": "primary",
+   "midi": 56,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.34,
+    "R": 0.25
+   },
+   "wrist_turn_deg": {
+    "L": 6.4,
+    "R": 2.4
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "A3": {
+   "display": "A3",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    17,
+    18
+   ],
+   "kind": "primary",
+   "midi": 57,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.34,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 6.4,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "As3": {
+   "display": "A♯3 / B♭3",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    17
+   ],
+   "kind": "primary",
+   "midi": 58,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.34,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 6.4,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "B3": {
+   "display": "B3",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    18
+   ],
+   "kind": "primary",
+   "midi": 59,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "18",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.34,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 6.4,
+    "R": 4.8
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "B3_alt": {
+   "display": "B3 (대체)",
+   "pattern": [
+    3,
+    4,
+    8,
+    13,
+    17,
+    19
+   ],
+   "kind": "alternate",
+   "midi": 59,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "19",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.34,
+    "R": 0.62
+   },
+   "wrist_turn_deg": {
+    "L": 6.4,
+    "R": 4.4
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "C4": {
+   "display": "C4",
+   "pattern": [
+    3,
+    4,
+    8,
+    13
+   ],
+   "kind": "primary",
+   "midi": 60,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.34,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 6.4,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "Cs4": {
+   "display": "C♯4 / D♭4",
+   "pattern": [
+    3,
+    4,
+    8,
+    11,
+    12,
+    13
+   ],
+   "kind": "primary",
+   "midi": 61,
+   "linked_keys": [
+    12
+   ],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "11",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 6.5,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "D4": {
+   "display": "D4",
+   "pattern": [
+    3,
+    4,
+    8
+   ],
+   "kind": "primary",
+   "midi": 62,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.29,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 6.5,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": []
+  },
+  "Ds4": {
+   "display": "D♯4 / E♭4",
+   "pattern": [
+    3,
+    4,
+    8,
+    10
+   ],
+   "kind": "primary",
+   "midi": 63,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "10",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.29,
+    "R": 0.57
+   },
+   "wrist_turn_deg": {
+    "L": 6.5,
+    "R": 4.2
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": [
+    {
+     "key": 10,
+     "app": "왼손 새끼",
+     "model3d": "오른손 검지"
+    }
+   ]
+  },
+  "Ds4_alt": {
+   "display": "D♯4 / E♭4 (대체)",
+   "pattern": [
+    3,
+    4,
+    5,
+    7,
+    8
+   ],
+   "kind": "alternate",
+   "midi": 63,
+   "linked_keys": [
+    5
+   ],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "7",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.36,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 7.3,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": [
+    {
+     "key": 5,
+     "app": "오른손 검지",
+     "model3d": "연동(손가락 없음)"
+    },
+    {
+     "key": 7,
+     "app": "오른손 검지",
+     "model3d": "왼손 약지"
+    }
+   ]
+  },
+  "E4": {
+   "display": "E4",
+   "pattern": [
+    3,
+    4
+   ],
+   "kind": "primary",
+   "midi": 64,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "4",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.31,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 5.9,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.1,
+   "app_finger_differences": []
+  },
+  "F4": {
+   "display": "F4",
+   "pattern": [
+    3
+   ],
+   "kind": "primary",
+   "midi": 65,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "hover",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.38,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 5.1,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.09,
+   "app_finger_differences": []
+  },
+  "Fs4": {
+   "display": "F♯4 / G♭4",
+   "pattern": [
+    4
+   ],
+   "kind": "primary",
+   "midi": 66,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "hover",
+    "L_index": "4",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.24,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 5.8,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.09,
+   "app_finger_differences": []
+  },
+  "Fs4_alt": {
+   "display": "F♯4 / G♭4 (대체)",
+   "pattern": [
+    3,
+    9,
+    10
+   ],
+   "kind": "alternate",
+   "midi": 66,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "3",
+    "L_index": "hover",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "9+10",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.38,
+    "R": 0.43
+   },
+   "wrist_turn_deg": {
+    "L": 5.1,
+    "R": 4.3
+   },
+   "max_contact_gap_cm": 0.11,
+   "app_finger_differences": [
+    {
+     "key": 9,
+     "app": "왼손 새끼",
+     "model3d": "오른손 검지"
+    },
+    {
+     "key": 10,
+     "app": "왼손 새끼",
+     "model3d": "오른손 검지"
+    }
+   ]
+  },
+  "G4": {
+   "display": "G4",
+   "pattern": [],
+   "kind": "primary",
+   "midi": 67,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "hover",
+    "L_index": "hover",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.17,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 5.7,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.09,
+   "app_finger_differences": []
+  },
+  "Gs4": {
+   "display": "G♯4 / A♭4",
+   "pattern": [
+    2
+   ],
+   "kind": "primary",
+   "midi": 68,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "hover",
+    "L_index": "2",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.1,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 2.8,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.09,
+   "app_finger_differences": []
+  },
+  "A4": {
+   "display": "A4",
+   "pattern": [
+    0
+   ],
+   "kind": "primary",
+   "midi": 69,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "hover",
+    "L_index": "0",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.86,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 2.4,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.12,
+   "app_finger_differences": []
+  },
+  "As4": {
+   "display": "A♯4 / B♭4",
+   "pattern": [
+    0,
+    1
+   ],
+   "kind": "primary",
+   "midi": 70,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1",
+    "L_index": "0",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.83,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 3.0,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.13,
+   "app_finger_differences": []
+  },
+  "As4_alt": {
+   "display": "A♯4 / B♭4 (대체)",
+   "pattern": [
+    0,
+    6
+   ],
+   "kind": "alternate",
+   "midi": 70,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "hover",
+    "L_index": "0",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "6",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.86,
+    "R": 0.98
+   },
+   "wrist_turn_deg": {
+    "L": 2.4,
+    "R": 3.1
+   },
+   "max_contact_gap_cm": 0.52,
+   "app_finger_differences": []
+  },
+  "B4": {
+   "display": "B4",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    15,
+    17,
+    18,
+    20,
+    24
+   ],
+   "kind": "primary",
+   "midi": 71,
+   "linked_keys": [
+    24
+   ],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "15",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.48,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 8.7,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "B4_alt": {
+   "display": "B4 (대체)",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    17,
+    18,
+    20,
+    23
+   ],
+   "kind": "alternate",
+   "midi": 71,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "23"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.69
+   },
+   "wrist_turn_deg": {
+    "L": 7.4,
+    "R": 6.3
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "C5": {
+   "display": "C5",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    17,
+    18,
+    20,
+    24
+   ],
+   "kind": "primary",
+   "midi": 72,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "24"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.87
+   },
+   "wrist_turn_deg": {
+    "L": 7.4,
+    "R": 7.0
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "C5_alt": {
+   "display": "C5 (대체)",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    14,
+    17,
+    18,
+    20
+   ],
+   "kind": "alternate",
+   "midi": 72,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "14",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.48,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 9.3,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "Cs5": {
+   "display": "C♯5 / D♭5",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    16,
+    17,
+    18,
+    20,
+    24
+   ],
+   "kind": "primary",
+   "midi": 73,
+   "linked_keys": [
+    24
+   ],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "16",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.23,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 6.6,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.25,
+   "app_finger_differences": []
+  },
+  "Cs5_alt": {
+   "display": "C♯5 / D♭5 (대체)",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    17,
+    18,
+    20,
+    21
+   ],
+   "kind": "alternate",
+   "midi": 73,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "21"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.25
+   },
+   "wrist_turn_deg": {
+    "L": 7.4,
+    "R": 2.4
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "D5": {
+   "display": "D5",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    17,
+    18,
+    20
+   ],
+   "kind": "primary",
+   "midi": 74,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 7.4,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "Ds5": {
+   "display": "D♯5 / E♭5",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    17,
+    18,
+    20,
+    22
+   ],
+   "kind": "primary",
+   "midi": 75,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.25
+   },
+   "wrist_turn_deg": {
+    "L": 7.4,
+    "R": 2.4
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "E5": {
+   "display": "E5",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    17,
+    18
+   ],
+   "kind": "primary",
+   "midi": 76,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 7.4,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "F5": {
+   "display": "F5",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    17
+   ],
+   "kind": "primary",
+   "midi": 77,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 7.4,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "Fs5": {
+   "display": "F♯5 / G♭5",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    18
+   ],
+   "kind": "primary",
+   "midi": 78,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "18",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 7.4,
+    "R": 4.8
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "Fs5_alt": {
+   "display": "F♯5 / G♭5 (대체)",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13,
+    17,
+    19
+   ],
+   "kind": "alternate",
+   "midi": 78,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "19",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.62
+   },
+   "wrist_turn_deg": {
+    "L": 7.4,
+    "R": 4.4
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "G5": {
+   "display": "G5",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    13
+   ],
+   "kind": "primary",
+   "midi": 79,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 7.4,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "Gs5": {
+   "display": "G♯5 / A♭5",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    11,
+    12,
+    13
+   ],
+   "kind": "primary",
+   "midi": 80,
+   "linked_keys": [
+    12
+   ],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "11",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.23,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 6.7,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.25,
+   "app_finger_differences": []
+  },
+  "A5": {
+   "display": "A5",
+   "pattern": [
+    1,
+    3,
+    4,
+    8
+   ],
+   "kind": "primary",
+   "midi": 81,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.27,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 7.1,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "As5": {
+   "display": "A♯5 / B♭5",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    10
+   ],
+   "kind": "primary",
+   "midi": 82,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "10",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.27,
+    "R": 0.57
+   },
+   "wrist_turn_deg": {
+    "L": 7.1,
+    "R": 4.2
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": [
+    {
+     "key": 10,
+     "app": "왼손 새끼",
+     "model3d": "오른손 검지"
+    }
+   ]
+  },
+  "As5_alt": {
+   "display": "A♯5 / B♭5 (대체)",
+   "pattern": [
+    1,
+    3,
+    4,
+    5,
+    7,
+    8
+   ],
+   "kind": "alternate",
+   "midi": 82,
+   "linked_keys": [
+    5
+   ],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "7",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.32,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 8.3,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": [
+    {
+     "key": 5,
+     "app": "오른손 검지",
+     "model3d": "연동(손가락 없음)"
+    },
+    {
+     "key": 7,
+     "app": "오른손 검지",
+     "model3d": "왼손 약지"
+    }
+   ]
+  },
+  "B5": {
+   "display": "B5",
+   "pattern": [
+    1,
+    3,
+    4
+   ],
+   "kind": "primary",
+   "midi": 83,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.26,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 5.7,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "C6": {
+   "display": "C6",
+   "pattern": [
+    1,
+    3
+   ],
+   "kind": "primary",
+   "midi": 84,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.32,
+    "R": 0.59
+   },
+   "wrist_turn_deg": {
+    "L": 6.0,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "Cs6": {
+   "display": "C♯6 / D♭6",
+   "pattern": [
+    1,
+    3,
+    8,
+    13,
+    17,
+    18
+   ],
+   "kind": "primary",
+   "midi": 85,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.25,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 7.1,
+    "R": 4.7
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "Cs6_alt": {
+   "display": "C♯6 / D♭6 (대체)",
+   "pattern": [
+    1,
+    3,
+    9,
+    10
+   ],
+   "kind": "alternate",
+   "midi": 85,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "9+10",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.32,
+    "R": 0.43
+   },
+   "wrist_turn_deg": {
+    "L": 6.0,
+    "R": 4.3
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": [
+    {
+     "key": 9,
+     "app": "왼손 새끼",
+     "model3d": "오른손 검지"
+    },
+    {
+     "key": 10,
+     "app": "왼손 새끼",
+     "model3d": "오른손 검지"
+    }
+   ]
+  },
+  "D6": {
+   "display": "D6",
+   "pattern": [
+    1,
+    3,
+    8,
+    13,
+    17,
+    22
+   ],
+   "kind": "primary",
+   "midi": 86,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.25,
+    "R": 0.2
+   },
+   "wrist_turn_deg": {
+    "L": 7.1,
+    "R": 1.8
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "D6_alt": {
+   "display": "D6 (대체)",
+   "pattern": [
+    1,
+    3,
+    6
+   ],
+   "kind": "alternate",
+   "midi": 86,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "hover",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "6",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.32,
+    "R": 0.98
+   },
+   "wrist_turn_deg": {
+    "L": 6.0,
+    "R": 3.1
+   },
+   "max_contact_gap_cm": 0.52,
+   "app_finger_differences": []
+  },
+  "Ds6": {
+   "display": "D♯6 / E♭6",
+   "pattern": [
+    1,
+    3,
+    8,
+    13,
+    17,
+    19,
+    22
+   ],
+   "kind": "primary",
+   "midi": 87,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "19",
+    "R_ring": "hover",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.25,
+    "R": 0.25
+   },
+   "wrist_turn_deg": {
+    "L": 7.1,
+    "R": 2.1
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "Ds6_alt": {
+   "display": "D♯6 / E♭6 (대체)",
+   "pattern": [
+    1,
+    3,
+    8,
+    13,
+    18,
+    22
+   ],
+   "kind": "alternate",
+   "midi": 87,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "18",
+    "R_ring": "hover",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.25,
+    "R": 0.22
+   },
+   "wrist_turn_deg": {
+    "L": 7.1,
+    "R": 2.2
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "E6": {
+   "display": "E6",
+   "pattern": [
+    1,
+    3,
+    8,
+    13,
+    22
+   ],
+   "kind": "primary",
+   "midi": 88,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.25,
+    "R": 0.19
+   },
+   "wrist_turn_deg": {
+    "L": 7.1,
+    "R": 1.8
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "F6": {
+   "display": "F6",
+   "pattern": [
+    1,
+    3,
+    8,
+    11,
+    12,
+    13,
+    22
+   ],
+   "kind": "primary",
+   "midi": 89,
+   "linked_keys": [
+    12
+   ],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "11",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.15,
+    "R": 0.19
+   },
+   "wrist_turn_deg": {
+    "L": 6.7,
+    "R": 1.8
+   },
+   "max_contact_gap_cm": 0.24,
+   "app_finger_differences": []
+  },
+  "F6_alt": {
+   "display": "F6 (대체)",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    11,
+    12,
+    13,
+    17,
+    18,
+    20
+   ],
+   "kind": "alternate",
+   "midi": 89,
+   "linked_keys": [
+    12
+   ],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "11",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.23,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 6.7,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.25,
+   "app_finger_differences": []
+  },
+  "Fs6": {
+   "display": "F♯6 / G♭6",
+   "pattern": [
+    1,
+    3,
+    8,
+    22
+   ],
+   "kind": "primary",
+   "midi": 90,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.27,
+    "R": 0.19
+   },
+   "wrist_turn_deg": {
+    "L": 6.9,
+    "R": 1.8
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "Fs6_alt": {
+   "display": "F♯6 / G♭6 (대체)",
+   "pattern": [
+    1,
+    3,
+    4,
+    8,
+    17,
+    18,
+    20,
+    22
+   ],
+   "kind": "alternate",
+   "midi": 90,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "4",
+    "L_middle": "8",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.27,
+    "R": 0.25
+   },
+   "wrist_turn_deg": {
+    "L": 7.1,
+    "R": 2.4
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "G6": {
+   "display": "G6",
+   "pattern": [
+    1,
+    3,
+    8,
+    17,
+    18,
+    22
+   ],
+   "kind": "primary",
+   "midi": 91,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "hover",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "hover",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.27,
+    "R": 0.23
+   },
+   "wrist_turn_deg": {
+    "L": 6.9,
+    "R": 2.1
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "G6_alt": {
+   "display": "G6 (대체)",
+   "pattern": [
+    1,
+    8,
+    13,
+    17,
+    22
+   ],
+   "kind": "alternate",
+   "midi": 91,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.28,
+    "R": 0.2
+   },
+   "wrist_turn_deg": {
+    "L": 6.5,
+    "R": 1.8
+   },
+   "max_contact_gap_cm": 0.09,
+   "app_finger_differences": []
+  },
+  "Gs6": {
+   "display": "G♯6 / A♭6",
+   "pattern": [
+    1,
+    3,
+    8,
+    13,
+    17,
+    19,
+    22
+   ],
+   "kind": "primary",
+   "midi": 92,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "hover",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "19",
+    "R_ring": "hover",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.25,
+    "R": 0.25
+   },
+   "wrist_turn_deg": {
+    "L": 7.1,
+    "R": 2.1
+   },
+   "max_contact_gap_cm": 0.23,
+   "app_finger_differences": []
+  },
+  "Gs6_alt": {
+   "display": "G♯6 / A♭6 (대체)",
+   "pattern": [
+    1,
+    3,
+    8,
+    13,
+    16,
+    17,
+    18,
+    20,
+    24
+   ],
+   "kind": "alternate",
+   "midi": 92,
+   "linked_keys": [
+    24
+   ],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "16",
+    "R_thumb": "rest",
+    "R_index": "17",
+    "R_middle": "18",
+    "R_ring": "20",
+    "R_pinky": "hover"
+   },
+   "wrist_shift_cm": {
+    "L": 0.13,
+    "R": 0.6
+   },
+   "wrist_turn_deg": {
+    "L": 6.6,
+    "R": 4.6
+   },
+   "max_contact_gap_cm": 0.24,
+   "app_finger_differences": []
+  },
+  "A6": {
+   "display": "A6",
+   "pattern": [
+    1,
+    3,
+    8,
+    13,
+    16,
+    22
+   ],
+   "kind": "primary",
+   "midi": 93,
+   "linked_keys": [],
+   "finger_state": {
+    "L_thumb": "1+3",
+    "L_index": "hover",
+    "L_middle": "8",
+    "L_ring": "13",
+    "L_pinky": "16",
+    "R_thumb": "rest",
+    "R_index": "hover",
+    "R_middle": "hover",
+    "R_ring": "hover",
+    "R_pinky": "22"
+   },
+   "wrist_shift_cm": {
+    "L": 0.13,
+    "R": 0.19
+   },
+   "wrist_turn_deg": {
+    "L": 6.6,
+    "R": 1.8
+   },
+   "max_contact_gap_cm": 0.24,
+   "app_finger_differences": []
+  }
+ },
+ "finger_state_legend": {
+  "숫자": "그 손가락이 누르는 앱 키 번호",
+  "1+3": "왼손 엄지가 엄지 구멍과 레지스터 키를 함께 누름",
+  "9+10": "오른손 검지 옆면이 사이드 키 3·4를 함께 누름",
+  "hover": "누르지 않고 자기 구멍 위에 듦",
+  "rest": "오른손 엄지가 엄지받침을 받침"
+ }
+}

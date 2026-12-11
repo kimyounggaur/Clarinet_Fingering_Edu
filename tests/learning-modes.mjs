@@ -1,78 +1,9 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import vm from "node:vm";
+import { markedCode as markedCodeOf, readApp, readConst, toHost } from "./helpers/app-source.mjs";
 
-const APP_URL = new URL("../clarinet_solfege_trainer.html", import.meta.url);
-assert(fs.existsSync(APP_URL), `product HTML not found: ${APP_URL.pathname}`);
-const html = fs.readFileSync(APP_URL, "utf8");
-
-function initializerFor(text, name) {
-  const declaration = new RegExp(`\\bconst\\s+${name}\\s*=`, "g");
-  const matches = [...text.matchAll(declaration)];
-  assert.equal(matches.length, 1, `expected exactly one const ${name}`);
-  const start = matches[0].index + matches[0][0].length;
-  let quote = null;
-  let escaped = false;
-  let lineComment = false;
-  let blockComment = false;
-  let depth = 0;
-  for (let index = start; index < text.length; index += 1) {
-    const char = text[index];
-    const next = text[index + 1];
-    if (lineComment) {
-      if (char === "\n") lineComment = false;
-      continue;
-    }
-    if (blockComment) {
-      if (char === "*" && next === "/") {
-        blockComment = false;
-        index += 1;
-      }
-      continue;
-    }
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (char === "\\") escaped = true;
-      else if (char === quote) quote = null;
-      continue;
-    }
-    if (char === "/" && next === "/") {
-      lineComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === "/" && next === "*") {
-      blockComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === '"' || char === "'" || char === "`") quote = char;
-    else if (char === "[" || char === "{" || char === "(") depth += 1;
-    else if (char === "]" || char === "}" || char === ")") depth -= 1;
-    else if (char === ";" && depth === 0) return text.slice(start, index).trim();
-  }
-  assert.fail(`could not extract const ${name}`);
-}
-
-function markedCode(startMark, endMark) {
-  const start = html.indexOf(startMark);
-  const end = html.indexOf(endMark);
-  assert(start >= 0 && end > start, `missing or reversed marker pair: ${startMark}`);
-  assert.equal(html.indexOf(startMark, start + startMark.length), -1, `duplicate ${startMark}`);
-  assert.equal(html.indexOf(endMark, end + endMark.length), -1, `duplicate ${endMark}`);
-  return html.slice(start + startMark.length, end);
-}
-
-function toHost(value) {
-  if (value === null || typeof value !== "object") return value;
-  const tag = Object.prototype.toString.call(value);
-  if (tag === "[object Set]") return Array.from(value, toHost);
-  if (tag === "[object Map]") {
-    return Array.from(value, ([key, entry]) => [toHost(key), toHost(entry)]);
-  }
-  if (Array.isArray(value)) return Array.from(value, toHost);
-  return Object.fromEntries(Object.keys(value).map((key) => [key, toHost(value[key])]));
-}
+const html = readApp();
+const markedCode = (startMark, endMark) => markedCodeOf(html, startMark, endMark);
 
 function seededRng(seed) {
   let state = seed >>> 0;
@@ -82,12 +13,7 @@ function seededRng(seed) {
   };
 }
 
-const DATA = toHost(
-  vm.runInNewContext(`(${initializerFor(html, "DATA")})`, Object.create(null), {
-    filename: "clarinet_solfege_trainer.html:DATA",
-    timeout: 1_000,
-  }),
-);
+const DATA = readConst(html, "DATA");
 const shortcutCode = markedCode(
   "/* TESTABLE_SHORTCUT_CORE_START */",
   "/* TESTABLE_SHORTCUT_CORE_END */",

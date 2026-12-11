@@ -1,0 +1,8 @@
+{
+  "name": "clarinet-3d-view-build",
+  "private": true,
+  "type": "module",
+  "description": "Builds ../../clarinet_3d_view.html (three.js bundled inline) from src/ and the app's DATA.",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "0.24.2", "three": "0.170.0" }
+}
