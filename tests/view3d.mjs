@@ -1,12 +1,12 @@
 // Checks the optional 3D page (clarinet_3d_view.html) and its model (assets/clarinet_hands_fingering_web.glb):
 // - the page's note data equals the app's canonical DATA
 // - every fingering has a matching animation clip and every app key id a key node in the GLB
-// - the 3D finger rules agree with the 2D app's contact model (same fingers, same keys)
+// - the finger assignment embedded in the page is the one the 2D app's finger model gives (3D has no rules of its own)
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import vm from "node:vm";
-import { fingerUse, linkedKeys, clipName } from "../tools/view3d/src/fingering.js";
-import { markedCode, readApp, readConst } from "./helpers/app-source.mjs";
+import { clipName } from "../tools/view3d/src/fingering.js";
+import { fingerInfo, loadFingerModel } from "../tools/view3d/finger-info.mjs";
+import { readApp, readConst } from "./helpers/app-source.mjs";
 
 const root = new URL("../", import.meta.url);
 const appHtml = readApp();
@@ -53,24 +53,27 @@ for (const name of ["Hand_L", "Hand_R", "Sleeve_L", "Sleeve_R", "L_wrist", "R_wr
 assert.equal(gltf.skins.length, 1);
 assert.equal(gltf.skins[0].joints.length, 50);
 
-// --- 3D finger rules == 2D app contact model
-const COMPONENTS = readConst(appHtml, "COMPONENTS");
-const ctx = vm.createContext({ COMPONENTS });
-vm.runInContext(
-  markedCode(appHtml, "/* TESTABLE_FINGER_CORE_START */", "/* TESTABLE_FINGER_CORE_END */") +
-    "\nglobalThis.__f = { activeFingers, fingerStateMap, keyRoles };",
-  ctx,
-);
-const core = ctx.__f;
+// --- finger assignment: the table embedded in the page == what the 2D app's finger model says
+// (3D has no rules of its own; if this fails after a change of the finger assignment, run: cd tools/view3d && npm run build)
+const fingerJson = /<script type="application\/json" id="fingerData">(.*?)<\/script>/s.exec(page);
+assert(fingerJson, "fingerData block missing");
+const EMBEDDED = JSON.parse(fingerJson[1]);
+assert.deepStrictEqual(EMBEDDED, fingerInfo(appHtml), "fingerData in the page is out of date — run: cd tools/view3d && npm run build");
+assert.deepStrictEqual(Object.keys(EMBEDDED).sort(), [...expected].filter((name) => name !== "rest").sort(), "fingerData needs one entry per fingering (61)");
+const model = loadFingerModel(appHtml);
 let checked = 0;
 for (const n of DATA) {
-  for (const pattern of [n.primary, n.alternate].filter(Boolean)) {
-    const uses = fingerUse(pattern);
-    assert.deepStrictEqual(uses.map((u) => u.code), [...core.activeFingers(pattern)], `${n.id}: active fingers differ`);
-    const states = core.fingerStateMap(pattern);
-    for (const u of uses) assert(u.keys.includes(states[u.code].key), `${n.id}: ${u.code} key differs`);
-    const roles = core.keyRoles(pattern);
-    for (const k of linkedKeys(pattern)) assert.equal(roles.get(k), "linked", `${n.id}: key ${k} should be linked`);
+  for (const [useAlternate, pattern] of [[false, n.primary], [true, n.alternate]]) {
+    if (!pattern) continue;
+    const info = EMBEDDED[clipName(n, useAlternate)];
+    assert.deepStrictEqual(info.uses.map((u) => u.code), [...model.activeFingers(pattern)], `${n.id}: active fingers differ`);
+    const states = model.fingerStateMap(pattern);
+    const roles = model.keyRoles(pattern);
+    for (const u of info.uses) {
+      assert(u.keys.includes(states[u.code].key), `${n.id}: ${u.code} key differs`);
+      assert(u.keys.every((k) => pattern.includes(k) && roles.get(k) === "direct"), `${n.id}: ${u.code} presses a key that is not a direct key of the fingering`);
+    }
+    assert.deepStrictEqual(info.linked, pattern.filter((k) => roles.get(k) === "linked"), `${n.id}: linked keys differ`);
     checked++;
   }
 }

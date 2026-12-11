@@ -10,7 +10,8 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import vm from "node:vm";
-import { KEY_NAME, REGISTER_KO, clipName, fingerUse, keyListName, linkedKeys, solfegeName } from "../tools/view3d/src/fingering.js";
+import { KEY_NAME, REGISTER_KO, clipName, keyListName, solfegeName } from "../tools/view3d/src/fingering.js";
+import { fingerInfo } from "../tools/view3d/finger-info.mjs";
 import { markedCode, readApp, readConst } from "./helpers/app-source.mjs";
 
 const GOLDEN_URL = new URL("./golden/finger-core.golden.json", import.meta.url);
@@ -40,17 +41,17 @@ function canonical(value) {
 }
 
 function listPatterns(DATA) {
-  const out = [{ name: "rest", keys: [] }];
+  const out = [{ name: "rest", keys: [], clip: null }];
   for (const n of DATA) {
-    out.push({ name: `${n.id}/primary`, keys: n.primary });
-    if (n.alternate) out.push({ name: `${n.id}/alternate`, keys: n.alternate });
+    out.push({ name: `${n.id}/primary`, keys: n.primary, clip: clipName(n, false) });
+    if (n.alternate) out.push({ name: `${n.id}/alternate`, keys: n.alternate, clip: clipName(n, true) });
   }
   return out;
 }
 
-function patternEntry(core, owner, keys) {
+function patternEntry(core, owner, { keys, clip }, fingers3d) {
   const states = core.fingerStateMap(keys);
-  const uses = fingerUse(keys);
+  const { uses, linked } = fingers3d[clip] ?? { uses: [], linked: [] }; // what the 3D page embeds for this fingering
   return plain({
     keys,
     active: core.activeFingers(keys),
@@ -59,7 +60,7 @@ function patternEntry(core, owner, keys) {
     owners: Array.from({ length: KEY_COUNT }, (_, key) => owner(key, states)),
     use3d: uses,
     names3d: uses.map((u) => keyListName(u.keys)),
-    linked3d: linkedKeys(keys),
+    linked3d: linked,
   });
 }
 
@@ -115,10 +116,11 @@ function buildSnapshot() {
   const owner = core.keyOwner; // which finger the animator credits for a newly pressed key
   const DATA = readConst(appHtml, "DATA");
   const patterns = listPatterns(DATA);
+  const fingers3d = fingerInfo(appHtml);
   return {
     _note: "Frozen behavior of the finger model before the structure refactoring. Refresh only for an intended change: node tests/finger-golden.mjs --update",
     patternNames: patterns.map((p) => p.name),
-    patterns: Object.fromEntries(patterns.map((p) => [p.name, patternEntry(core, owner, p.keys)])),
+    patterns: Object.fromEntries(patterns.map((p) => [p.name, patternEntry(core, owner, p, fingers3d)])),
     transitions: transitionEntries(core, patterns),
     ui3d: uiTexts(DATA),
   };

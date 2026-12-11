@@ -6,11 +6,14 @@ import {
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { REGISTER_KO, fingerUse, keyListName, linkedKeys, KEY_NAME, solfegeName, clipName } from "./fingering.js";
+import { REGISTER_KO, keyListName, KEY_NAME, solfegeName, clipName } from "./fingering.js";
 
 /* global __BUILD__ */
 // notes come from the app's canonical DATA (copied at build time into <script id="notesData">; checked by tests/view3d.mjs)
 const NOTES = JSON.parse(document.getElementById("notesData").textContent);
+// finger assignment per fingering (clip name → { uses, linked }), derived from the app's finger model at build time
+const FINGER_INFO = JSON.parse(document.getElementById("fingerData").textContent);
+const NO_FINGERS = { uses: [], linked: [] };
 const BUILD = __BUILD__;
 const GLB_URL = "assets/clarinet_hands_fingering_web.glb";
 const APP_URL = "clarinet_solfege_trainer.html";
@@ -75,6 +78,7 @@ function writeHash() {
 
 // ------------------------------------------------------------------ note picker
 const currentNote = () => NOTES.find((n) => n.id === state.id) || null;
+const currentInfo = () => FINGER_INFO[clipName(currentNote(), state.alt)] || NO_FINGERS;
 function buildPicker() {
   const groups = ["chalumeau", "throat", "clarion", "altissimo"];
   const frag = document.createDocumentFragment();
@@ -125,7 +129,6 @@ function noteWords(note) {
 function renderPanel() {
   const note = currentNote();
   const words = noteWords(note);
-  const pattern = note ? (state.alt && note.alternate ? note.alternate : note.primary) : [];
   el.title.textContent = words.title;
   el.meta.textContent = words.meta;
   el.badge.hidden = !note;
@@ -137,11 +140,10 @@ function renderPanel() {
   const idx = note ? NOTES.indexOf(note) : -1;
   el.prevBtn.disabled = idx <= 0;
   el.nextBtn.disabled = idx === NOTES.length - 1;
-  const uses = fingerUse(pattern);
+  const { uses, linked } = currentInfo();
   const chips = uses.map((u) => `<li class="chip" data-hand="${u.code[0]}"><b>${u.label}</b> · ${keyListName(u.keys)}</li>`);
   chips.push('<li class="chip support" data-hand="R"><b>오른손 엄지</b> · 엄지받침(지지)</li>');
   el.chips.innerHTML = uses.length ? chips.join("") : '<li class="chip">모든 구멍 열림</li>' + chips[chips.length - 1];
-  const linked = linkedKeys(pattern);
   el.linked.textContent = linked.length ? `함께 닫히는 연동 키: ${linked.map((k) => KEY_NAME[k]).join(", ")}` : "";
   for (const b of el.picker.querySelectorAll(".note-btn")) b.setAttribute("aria-pressed", String(b.dataset.id === state.id));
   const fingerText = uses.length ? uses.map((u) => `${u.label} ${keyListName(u.keys)}`).join(", ") : "모든 구멍 열림";
@@ -259,7 +261,7 @@ function onLoaded(gltf) {
 function applySleeves() { for (const s of sleeves) s.visible = state.sleeves; requestRender(); }
 function highlight(pattern) {
   const p = new Set(state.highlight ? pattern : []);
-  const linked = new Set(linkedKeys(pattern));
+  const linked = new Set(currentInfo().linked);
   keyNodes.forEach((node, k) => {
     node?.traverse((o) => {
       if (!o.isMesh || ![metal, red, pink].includes(o.material)) return;
