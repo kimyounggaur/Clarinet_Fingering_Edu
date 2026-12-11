@@ -1,19 +1,9 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import vm from "node:vm";
+import { markedCode as markedCodeOf, readApp } from "./helpers/app-source.mjs";
 
-const APP_URL = new URL("../clarinet_solfege_trainer.html", import.meta.url);
-assert(fs.existsSync(APP_URL), `product HTML not found: ${APP_URL.pathname}`);
-const html = fs.readFileSync(APP_URL, "utf8");
-
-function markedCode(startMark, endMark) {
-  const start = html.indexOf(startMark);
-  const end = html.indexOf(endMark);
-  assert(start >= 0 && end > start, `missing or reversed marker pair: ${startMark}`);
-  assert.equal(html.indexOf(startMark, start + startMark.length), -1, `duplicate ${startMark}`);
-  assert.equal(html.indexOf(endMark, end + endMark.length), -1, `duplicate ${endMark}`);
-  return html.slice(start + startMark.length, end);
-}
+const html = readApp();
+const markedCode = (startMark, endMark) => markedCodeOf(html, startMark, endMark);
 
 const context = vm.createContext({ console });
 vm.runInContext(

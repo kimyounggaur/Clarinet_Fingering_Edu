@@ -1,170 +1,22 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import vm from "node:vm";
+import {
+  functionSource as functionSourceOf,
+  markedCode as markedCodeOf,
+  readApp,
+  readConst,
+  toHost,
+} from "./helpers/app-source.mjs";
 
-const APP_URL = new URL("../clarinet_solfege_trainer.html", import.meta.url);
-assert(fs.existsSync(APP_URL), `product HTML not found: ${APP_URL.pathname}`);
-const html = fs.readFileSync(APP_URL, "utf8");
-
-function initializerFor(text, name) {
-  const declaration = new RegExp(`\\bconst\\s+${name}\\s*=`, "g");
-  const matches = [...text.matchAll(declaration)];
-  assert.equal(matches.length, 1, `expected exactly one const ${name}`);
-  const start = matches[0].index + matches[0][0].length;
-  let quote = null;
-  let escaped = false;
-  let lineComment = false;
-  let blockComment = false;
-  let depth = 0;
-  for (let index = start; index < text.length; index += 1) {
-    const char = text[index];
-    const next = text[index + 1];
-    if (lineComment) {
-      if (char === "\n") lineComment = false;
-      continue;
-    }
-    if (blockComment) {
-      if (char === "*" && next === "/") {
-        blockComment = false;
-        index += 1;
-      }
-      continue;
-    }
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (char === "\\") escaped = true;
-      else if (char === quote) quote = null;
-      continue;
-    }
-    if (char === "/" && next === "/") {
-      lineComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === "/" && next === "*") {
-      blockComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === '"' || char === "'" || char === "`") quote = char;
-    else if (char === "[" || char === "{" || char === "(") depth += 1;
-    else if (char === "]" || char === "}" || char === ")") depth -= 1;
-    else if (char === ";" && depth === 0) return text.slice(start, index).trim();
-  }
-  assert.fail(`could not extract const ${name}`);
-}
-
-function markedCode(startMark, endMark) {
-  const start = html.indexOf(startMark);
-  const end = html.indexOf(endMark);
-  assert(start >= 0 && end > start, `missing or reversed marker pair: ${startMark}`);
-  assert.equal(html.indexOf(startMark, start + startMark.length), -1, `duplicate ${startMark}`);
-  assert.equal(html.indexOf(endMark, end + endMark.length), -1, `duplicate ${endMark}`);
-  return html.slice(start + startMark.length, end);
-}
-
-function functionSource(name) {
-  const declaration = new RegExp(`\\bfunction\\s+${name}\\s*\\(`, "g");
-  const matches = [...html.matchAll(declaration)];
-  assert.equal(matches.length, 1, `expected exactly one function ${name}`);
-  let signatureDepth = 1;
-  let signatureQuote = null;
-  let signatureEscaped = false;
-  let signatureEnd = -1;
-  for (
-    let index = matches[0].index + matches[0][0].length;
-    index < html.length;
-    index += 1
-  ) {
-    const char = html[index];
-    if (signatureQuote) {
-      if (signatureEscaped) signatureEscaped = false;
-      else if (char === "\\") signatureEscaped = true;
-      else if (char === signatureQuote) signatureQuote = null;
-      continue;
-    }
-    if (char === '"' || char === "'" || char === "`") {
-      signatureQuote = char;
-      continue;
-    }
-    if (char === "(") signatureDepth += 1;
-    else if (char === ")") {
-      signatureDepth -= 1;
-      if (signatureDepth === 0) {
-        signatureEnd = index;
-        break;
-      }
-    }
-  }
-  assert(signatureEnd >= 0, `unterminated signature for function ${name}`);
-  const open = html.indexOf("{", signatureEnd + 1);
-  assert(open >= 0, `missing body for function ${name}`);
-  let depth = 0;
-  let quote = null;
-  let escaped = false;
-  let lineComment = false;
-  let blockComment = false;
-  for (let index = open; index < html.length; index += 1) {
-    const char = html[index];
-    const next = html[index + 1];
-    if (lineComment) {
-      if (char === "\n") lineComment = false;
-      continue;
-    }
-    if (blockComment) {
-      if (char === "*" && next === "/") {
-        blockComment = false;
-        index += 1;
-      }
-      continue;
-    }
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (char === "\\") escaped = true;
-      else if (char === quote) quote = null;
-      continue;
-    }
-    if (char === "/" && next === "/") {
-      lineComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === "/" && next === "*") {
-      blockComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === '"' || char === "'" || char === "`") {
-      quote = char;
-      continue;
-    }
-    if (char === "{") depth += 1;
-    else if (char === "}") {
-      depth -= 1;
-      if (depth === 0) return html.slice(matches[0].index, index + 1);
-    }
-  }
-  assert.fail(`unterminated body for function ${name}`);
-}
+const html = readApp();
+const markedCode = (startMark, endMark) => markedCodeOf(html, startMark, endMark);
+const functionSource = (name) => functionSourceOf(html, name);
 
 function callCount(source, pattern) {
   return [...source.matchAll(pattern)].length;
 }
 
-function toHost(value) {
-  if (value === null || typeof value !== "object") return value;
-  if (Array.isArray(value)) return Array.from(value, toHost);
-  const tag = Object.prototype.toString.call(value);
-  if (tag === "[object Set]") return Array.from(value, toHost);
-  return Object.fromEntries(Object.keys(value).map((key) => [key, toHost(value[key])]));
-}
-
-const DATA = toHost(
-  vm.runInNewContext(`(${initializerFor(html, "DATA")})`, Object.create(null), {
-    filename: "clarinet_solfege_trainer.html:DATA",
-    timeout: 1_000,
-  }),
-);
+const DATA = readConst(html, "DATA");
 const NOTE_BY_MIDI = new Map(DATA.map((note) => [note.midi, note]));
 const productCode = markedCode(
   "/* TESTABLE_SHORTCUT_CORE_START */",

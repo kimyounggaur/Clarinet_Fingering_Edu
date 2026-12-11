@@ -6,9 +6,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { fingerUse, linkedKeys, clipName } from "../tools/view3d/src/fingering.js";
+import { markedCode, readApp, readConst } from "./helpers/app-source.mjs";
 
 const root = new URL("../", import.meta.url);
-const appHtml = fs.readFileSync(new URL("clarinet_solfege_trainer.html", root), "utf8");
+const appHtml = readApp();
 const pageUrl = new URL("clarinet_3d_view.html", root);
 const glbUrl = new URL("assets/clarinet_hands_fingering_web.glb", root);
 assert(fs.existsSync(pageUrl), "clarinet_3d_view.html is missing (run: cd tools/view3d && npm run build)");
@@ -20,7 +21,7 @@ assert(Buffer.byteLength(page) <= 1024 * 1024, "3D page exceeds 1 MiB");
 assert.doesNotMatch(page, /<(?:script|link|img|iframe)\b[^>]*\b(?:src|href)\s*=\s*["']?(?:https?:)?\/\//i, "3D page must not load remote resources");
 
 // --- notes equal the app's DATA
-const DATA = JSON.parse(/const DATA = (\[.*?\]);\n/s.exec(appHtml)[1]);
+const DATA = readConst(appHtml, "DATA");
 const notesJson = /<script type="application\/json" id="notesData">(.*?)<\/script>/s.exec(page);
 assert(notesJson, "notesData block missing");
 const NOTES = JSON.parse(notesJson[1]);
@@ -53,11 +54,13 @@ assert.equal(gltf.skins.length, 1);
 assert.equal(gltf.skins[0].joints.length, 50);
 
 // --- 3D finger rules == 2D app contact model
-const start = appHtml.indexOf("/* TESTABLE_FINGER_CORE_START */");
-const end = appHtml.indexOf("/* TESTABLE_FINGER_CORE_END */");
-const COMPONENTS = vm.runInNewContext(`(${/const COMPONENTS = (\[.*?\]);/s.exec(appHtml)[1]})`);
+const COMPONENTS = readConst(appHtml, "COMPONENTS");
 const ctx = vm.createContext({ COMPONENTS });
-vm.runInContext(appHtml.slice(start, end) + "\nglobalThis.__f = { activeFingers, fingerStateMap, keyRoles };", ctx);
+vm.runInContext(
+  markedCode(appHtml, "/* TESTABLE_FINGER_CORE_START */", "/* TESTABLE_FINGER_CORE_END */") +
+    "\nglobalThis.__f = { activeFingers, fingerStateMap, keyRoles };",
+  ctx,
+);
 const core = ctx.__f;
 let checked = 0;
 for (const n of DATA) {

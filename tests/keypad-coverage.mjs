@@ -1,100 +1,10 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import vm from "node:vm";
+import { markedCode, readApp, readConst, toHost } from "./helpers/app-source.mjs";
 
-const APP_URL = new URL("../clarinet_solfege_trainer.html", import.meta.url);
-
-function readRequired(url) {
-  assert(fs.existsSync(url), `product HTML not found: ${url.pathname}`);
-  return fs.readFileSync(url, "utf8");
-}
-
-function initializerFor(text, name) {
-  const declaration = new RegExp(`\\bconst\\s+${name}\\s*=`, "g");
-  const matches = [...text.matchAll(declaration)];
-  assert.equal(matches.length, 1, `expected exactly one const ${name}`);
-  const start = matches[0].index + matches[0][0].length;
-  let quote = null;
-  let escaped = false;
-  let lineComment = false;
-  let blockComment = false;
-  let depth = 0;
-  for (let index = start; index < text.length; index += 1) {
-    const char = text[index];
-    const next = text[index + 1];
-    if (lineComment) {
-      if (char === "\n") lineComment = false;
-      continue;
-    }
-    if (blockComment) {
-      if (char === "*" && next === "/") {
-        blockComment = false;
-        index += 1;
-      }
-      continue;
-    }
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (char === "\\") escaped = true;
-      else if (char === quote) quote = null;
-      continue;
-    }
-    if (char === "/" && next === "/") {
-      lineComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === "/" && next === "*") {
-      blockComment = true;
-      index += 1;
-      continue;
-    }
-    if (char === '"' || char === "'" || char === "`") quote = char;
-    else if (char === "[" || char === "{" || char === "(") depth += 1;
-    else if (char === "]" || char === "}" || char === ")") depth -= 1;
-    else if (char === ";" && depth === 0) return text.slice(start, index).trim();
-  }
-  assert.fail(`could not extract const ${name}`);
-}
-
-function evaluateInitializer(text, name) {
-  return vm.runInNewContext(`(${initializerFor(text, name)})`, Object.create(null), {
-    filename: `clarinet_solfege_trainer.html:${name}`,
-    timeout: 1_000,
-  });
-}
-
-function markedCode(html, startMark, endMark) {
-  const start = html.indexOf(startMark);
-  const end = html.indexOf(endMark);
-  assert(start >= 0 && end > start, `missing or reversed marker pair: ${startMark}`);
-  assert.equal(
-    html.indexOf(startMark, start + startMark.length),
-    -1,
-    `duplicate marker: ${startMark}`,
-  );
-  assert.equal(
-    html.indexOf(endMark, end + endMark.length),
-    -1,
-    `duplicate marker: ${endMark}`,
-  );
-  return html.slice(start + startMark.length, end);
-}
-
-function toHost(value) {
-  if (value === null || typeof value !== "object") return value;
-  const tag = Object.prototype.toString.call(value);
-  if (tag === "[object Set]") return Array.from(value, toHost);
-  if (tag === "[object Map]") {
-    return Array.from(value, ([key, entry]) => [toHost(key), toHost(entry)]);
-  }
-  if (Array.isArray(value)) return Array.from(value, toHost);
-  return Object.fromEntries(Object.keys(value).map((key) => [key, toHost(value[key])]));
-}
-
-const html = readRequired(APP_URL);
-const DATA = toHost(evaluateInitializer(html, "DATA"));
-const COMPONENTS = toHost(evaluateInitializer(html, "COMPONENTS"));
+const html = readApp();
+const DATA = readConst(html, "DATA");
+const COMPONENTS = readConst(html, "COMPONENTS");
 const shortcutCode = markedCode(
   html,
   "/* TESTABLE_SHORTCUT_CORE_START */",
