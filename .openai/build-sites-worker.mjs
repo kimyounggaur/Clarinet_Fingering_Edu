@@ -4,10 +4,20 @@ import process from "node:process";
 
 const projectDir = path.resolve(process.argv[2] || ".");
 const htmlPath = path.join(projectDir, "clarinet_solfege_trainer.html");
+const view3dPath = path.join(projectDir, "clarinet_3d_view.html");
 const workerPath = path.join(projectDir, "dist", "server", "index.js");
 const html = await readFile(htmlPath, "utf8");
+// The optional 3D page is served too. Its 7MB model (assets/*.glb) is not embedded in the worker,
+// so on this host the 3D page asks the user to pick the GLB file; static hosts serve it directly.
+let view3d = null;
+try {
+  view3d = await readFile(view3dPath, "utf8");
+} catch {
+  view3d = null;
+}
 
 const workerSource = `const HTML = ${JSON.stringify(html)};
+const VIEW3D = ${JSON.stringify(view3d)};
 
 export default {
   async fetch(request) {
@@ -18,10 +28,15 @@ export default {
         headers: { Allow: "GET, HEAD" },
       });
     }
-    if (url.pathname !== "/" && url.pathname !== "/clarinet_solfege_trainer.html") {
+    const page = url.pathname === "/" || url.pathname === "/clarinet_solfege_trainer.html"
+      ? HTML
+      : url.pathname === "/clarinet_3d_view.html" && VIEW3D
+        ? VIEW3D
+        : null;
+    if (!page) {
       return new Response("Not Found", { status: 404 });
     }
-    return new Response(request.method === "HEAD" ? null : HTML, {
+    return new Response(request.method === "HEAD" ? null : page, {
       status: 200,
       headers: {
         "content-type": "text/html; charset=utf-8",

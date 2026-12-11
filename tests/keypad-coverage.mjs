@@ -197,8 +197,32 @@ assert(active([3, 4, 8, 13, 17, 18, 20, 24]).includes("R4"));
 const keyRole = (pattern, keyId) => core.keyRoles(pattern).get(keyId);
 assert.equal(keyRole([1, 3], 3), "direct", "LT directly covers keys 1 and 3");
 assert.equal(keyRole([3, 4, 8, 13, 17, 19], 19), "direct", "key 19 belongs to R2");
-assert.equal(keyRole([3, 4, 5, 7, 8], 7), "direct", "R1 covers the 5+7 pair");
-assert.equal(keyRole([3, 9, 10], 9), "direct", "L4 covers the 9+10 pair");
+assert.equal(keyRole([3, 4, 5, 7, 8], 7), "direct", "L3 presses the left sliver key 7");
+assert.equal(keyRole([3, 4, 5, 7, 8], 5), "linked", "cap 5 closes with rings 1·2 (no finger)");
+assert.equal(keyRole([3, 9, 10], 9), "direct", "the side of R1 covers the 9+10 pair");
+assert.equal(keyRole([3, 9, 10], 10), "direct", "the side of R1 covers the 9+10 pair");
+
+// Fingerings whose finger was physically impossible before (left pinky on the right-side trill keys,
+// right index on the left-hand sliver mechanism). Each finger may only press keys on its own side.
+const byId = new Map(DATA.map((note) => [note.id, note]));
+assert.deepStrictEqual(active(byId.get("Ds4").primary), ["LT", "L1", "L2", "R1"], "D♯4: lowest side key by R1");
+assert.deepStrictEqual(active(byId.get("As5").primary), ["LT", "L1", "L2", "R1"], "A♯5: lowest side key by R1");
+assert.deepStrictEqual(active(byId.get("Fs4").alternate), ["LT", "R1"], "F♯4 alt: side keys 3·4 by R1");
+assert.deepStrictEqual(active(byId.get("Cs6").alternate), ["LT", "R1"], "C♯6 alt: side keys 3·4 by R1");
+assert.deepStrictEqual(active(byId.get("Ds4").alternate), ["LT", "L1", "L2", "L3"], "D♯4 alt: sliver key by L3");
+assert.deepStrictEqual(active(byId.get("As5").alternate), ["LT", "L1", "L2", "L3"], "A♯5 alt: sliver key by L3");
+const REACH = {
+  LT: [1, 3], L1: [0, 2, 4], L2: [8], L3: [7, 13], L4: [11, 12, 14, 15, 16],
+  R1: [6, 9, 10, 17], R2: [18, 19], R3: [20], R4: [21, 22, 23, 24],
+};
+for (const note of DATA) {
+  for (const pattern of [note.primary, note.alternate].filter(Boolean)) {
+    for (const [finger, state] of Object.entries(core.fingerStateMap(pattern))) {
+      if (state.key == null) continue;
+      assert(REACH[finger].includes(state.key), `${note.id}: ${finger} cannot reach key ${state.key}`);
+    }
+  }
+}
 assert.equal(keyRole([3, 4, 8, 11, 12, 13], 12), "linked", "11→12 linkage");
 assert.equal(
   keyRole([3, 4, 8, 13, 15, 17, 18, 20, 24], 24),
@@ -231,12 +255,33 @@ for (const note of DATA) {
     const roles = core.keyRoles(pattern);
     assert.equal(roles.size, pattern.length, `${note.id} role coverage`);
     for (const [keyId, role] of roles) {
-      assert(role === "direct" || keyId === 12 || keyId === 24);
+      assert(role === "direct" || keyId === 5 || keyId === 12 || keyId === 24);
       if (role === "linked") linkedSeen.add(keyId);
     }
   }
 }
-assert.deepStrictEqual([...linkedSeen].sort((a, b) => a - b), [12, 24]);
+assert.deepStrictEqual([...linkedSeen].sort((a, b) => a - b), [5, 12, 24]);
+// L3 on the sliver (key 7) is drawn at the sliver's lower end, clearly apart from L2 on ring 2,
+// so the two fingertips do not sit on top of each other in the 2D scene.
+for (const id of ["Ds4", "As5"]) {
+  const states = core.fingerStateMap(byId.get(id).alternate);
+  assert.strictEqual(states.L3.key, 7, `${id} alt: L3 presses the sliver`);
+  const gap = Math.hypot(states.L3.xy[0] - states.L2.xy[0], states.L3.xy[1] - states.L2.xy[1]);
+  assert(gap >= 3.5, `${id} alt: L2/L3 fingertips overlap (gap ${gap.toFixed(2)})`);
+}
+// The animator (outside the testable core) decides when a pressed key lights up by finding the finger
+// that owns it. It must follow the same contact model: side keys 9·10 light up when R1 lands, and the
+// old 5·7→R1 / 9·10→L4 shortcuts must not come back.
+const ownerSrc = /const directOwner=key=>\{(.*?)\};/s.exec(html);
+assert(ownerSrc, "animator directOwner not found");
+assert(/\[9,10\]\.includes\(key\)&&nextStates\.R1\.active\)return "R1"/.test(ownerSrc[1]), "animator: side keys 9·10 must be owned by R1");
+assert(!/\[5,7\]/.test(ownerSrc[1]) && !/return "L4"/.test(ownerSrc[1]), "animator: stale 5·7→R1 / 9·10→L4 owner shortcuts must be gone");
+// The product's boot assertion lists the keys allowed to be "linked"; it must match the contact model,
+// otherwise the app throws at startup (the Node tests do not execute the boot code itself).
+const bootLinked = /role==="direct"((?:\|\|key===\d+)+),"linked 허용 키"/.exec(html);
+assert(bootLinked, "boot assertion for linked keys not found");
+const bootAllowed = [...bootLinked[1].matchAll(/key===(\d+)/g)].map((m) => Number(m[1])).sort((a, b) => a - b);
+assert.deepStrictEqual(bootAllowed, [...linkedSeen].sort((a, b) => a - b), "boot assertion must allow exactly the linked keys");
 
 const byMidi = new Map(DATA.map((note) => [note.midi, note]));
 const c4 = byMidi.get(60).primary;
