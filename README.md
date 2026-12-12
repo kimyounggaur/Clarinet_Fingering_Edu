@@ -4,6 +4,8 @@
 
 별도 페이지 `clarinet_3d_view.html`에서는 같은 운지를 3D 손 모델로 돌려 가며 볼 수 있습니다(아래 [3D 보기](#3d-보기)). Vercel 배포에서는 기본 주소 `/`가 이 3D 화면을 열고, 2D 트레이너는 `clarinet_solfege_trainer.html` 주소로 엽니다.
 
+두 화면의 상단 헤더에 있는 `[매뉴얼]` 버튼은 그림 47장이 들어 있는 온라인 사용 설명서 `clarinet_manual.html`을 새 탭으로 엽니다(아래 [온라인 매뉴얼](#온라인-매뉴얼)).
+
 ## 실행 방법
 
 1. `clarinet_solfege_trainer.html`을 더블클릭하거나 브라우저의 파일 열기로 엽니다.
@@ -12,7 +14,7 @@
 
 비공개 온라인 버전은 [클라리넷 운지 트레이너](https://clarinet-fingering-trainer.augustrushkim.chatgpt.site)에서 실행할 수 있으며 소유자 계정 로그인이 필요합니다.
 
-2D 트레이너만 배포할 때는 `clarinet_solfege_trainer.html` 한 파일이면 충분합니다. 기본 주소 `/`를 3D 화면으로 여는 배포(`vercel.json`의 rewrite 사용)에는 `clarinet_3d_view.html`과 `assets/clarinet_hands_fingering_web.glb`를 같은 폴더 구조로 함께 둡니다. 테스트, `tools/`, README는 개발·검증용이며 앱 실행에 필요하지 않습니다.
+2D 트레이너만 배포할 때는 `clarinet_solfege_trainer.html` 한 파일이면 충분합니다(헤더의 `[매뉴얼]` 버튼은 `clarinet_manual.html`이 같은 폴더에 있어야 열립니다). 기본 주소 `/`를 3D 화면으로 여는 배포(`vercel.json`의 rewrite 사용)에는 `clarinet_3d_view.html`과 `assets/clarinet_hands_fingering_web.glb`를 같은 폴더 구조로 함께 둡니다. 테스트, `tools/`, README는 개발·검증용이며 앱 실행에 필요하지 않습니다.
 
 일부 `file://` 환경은 localStorage를 차단하거나 파일별로 격리합니다. 이 경우 앱은 오류를 표시하지 않고 현재 세션 메모리로 폴백하며, 브라우저를 닫으면 설정이나 퀴즈 진행도가 유지되지 않을 수 있습니다.
 
@@ -34,15 +36,44 @@
 | 파일 더블클릭(`file://`) | 브라우저 보안 정책 때문에 자동으로 못 불러옵니다. 화면의 `GLB 파일 직접 열기`로 `assets/clarinet_hands_fingering_web.glb`를 고릅니다 |
 | 비공개 ChatGPT 사이트 | 페이지는 열리지만 약 7MB 모델은 게시용 Worker에 넣지 않았으므로 위와 같이 파일을 직접 고릅니다 |
 
+## 온라인 매뉴얼
+
+2D 트레이너와 3D 보기의 상단 헤더에 있는 `[매뉴얼]` 버튼(폭 479px 이하에서는 `?` 모양)을 누르면 사용 설명서 `clarinet_manual.html`이 새 탭으로 열립니다. 하던 퀴즈나 멜로디는 원래 탭에 그대로 남습니다. 설명서 헤더의 `[2D 트레이너]`·`[3D 보기]`로 앱에 돌아갈 수 있습니다.
+
+- 구성: 맨 위 소개와 13개 장 — 처음 시작하기 · 클라리넷 기초 · 자유 연주 · 퀴즈 · 멜로디 · 3D 보기 · 운지표 · 소리와 연주 설정 · 키보드 단축키 · 링크 공유와 저장 · 수업에서 활용하기(제안) · 자주 묻는 질문 · 용어 사전.
+- 그림 47장은 앱의 데이터(키 위치, 음, 손가락 규칙)에서 빌드할 때 그리는 인라인 SVG이고, 3D 화면 그림만 실제 화면을 캡처한 WebP입니다. 그림을 누르면 크게 열립니다. 모든 그림에 제목·설명(접근성 텍스트)이 있습니다.
+- 본문의 `▶ … 열어 보기` 단추는 그 음·모드가 이미 선택된 앱을 엽니다. 앱이 받아들이는 주소 형식(`#note=Fs4&instrument=Bb&alt=1`, `#mode=quiz&bank=low`, `#mode=melody&song=airplane`)만 쓰며 `tests/manual.mjs`가 모든 링크를 검사합니다.
+- 한 개의 자체 완결 HTML(약 600 KiB)입니다. 외부 요청이 없고, 밝은/어두운 테마는 2D 트레이너에서 고른 설정을 따르며(자동이면 기기 설정), 인쇄하면 접힌 답변과 표도 펼쳐서 장마다 새 쪽으로 출력됩니다.
+- 그림과 표의 값(음·키·운지·단축키)은 앱 코드에서 읽어 만들고, 본문에 직접 적은 숫자와 규칙(42음, 대체 운지 19개, 12도 규칙 등)은 `tests/manual.mjs`가 앱과 같은지 검사합니다. 슬리버 키의 왼손 약지 배정과 `나비야` 숫자보처럼 강사 감수가 끝나지 않은 부분은 설명서에도 "감수 전"이라고 적혀 있고, 실제 기기(아이폰·안드로이드, 물리 키보드)에서의 동작은 아직 모두 확인하지 못했다고 밝혀 두었습니다.
+
+설명서는 `tools/manual/`에서 만듭니다. 본문을 고치거나 그림을 바꾸거나, 2D 앱의 데이터·화면 문구를 바꿨다면 다시 빌드해서 결과물(`clarinet_manual.html`)을 함께 커밋합니다. 빌드는 외부 패키지가 필요 없고, 같은 소스에서는 같은 파일이 만들어집니다(날짜 등을 넣지 않습니다).
+
+```powershell
+node tools/manual/build.mjs
+```
+
+| 위치 | 내용 |
+|---|---|
+| `tools/manual/content/*.html` | 장별 본문(파일 이름 순서가 장 순서). 그림 자리는 `<!--fig:이름-->`, 앱 데이터로 만드는 표는 `<!--block:이름-->` |
+| `tools/manual/figures/part1–5.mjs` | 그림 47장의 코드. 그림 하나는 제목·설명·캡션·번호 설명을 가진 객체 |
+| `tools/manual/lib/` | SVG·클라리넷 그리기 도우미와 앱 데이터 읽기(`model.mjs`) |
+| `tools/manual/page.html`, `manual.css`, `manual.js` | 페이지 틀, 스타일(밝음/어두움/인쇄), 목차·그림 확대·인쇄 동작 |
+| `tools/manual/assets/` | 3D 화면 캡처 WebP 18장과 `index.json` (저장소에 포함) |
+| `tools/manual/capture/capture-3d.mjs` | 위 캡처를 다시 만드는 스크립트. 3D 보기 화면이 바뀌었을 때만 필요하며 Playwright와 sharp가 필요합니다 |
+
+빌드가 모르는 그림 이름이나 두 번 쓴 그림, 어디에도 놓이지 않은 그림을 만나면 오류로 멈춥니다.
+
 ## 파일 구성
 
 ```text
 clarinet_solfege_trainer.html      단일 배포 앱
 clarinet_3d_view.html              3D 보기 페이지(빌드 결과물, three.js 포함 단일 HTML)
+clarinet_manual.html               온라인 매뉴얼(빌드 결과물, 그림 47장 포함 단일 HTML)
 vercel.json                        Vercel 배포 설정. 주소 `/`를 3D 보기 페이지로 연결
 assets/clarinet_hands_fingering_web.glb  3D 손·악기 모델(애니메이션 62개: 대기 + 기본 42 + 대체 19)
 tools/view3d/                      3D 보기 페이지 소스(page.html, src/ 모듈 11개)와 빌드 스크립트
 tools/hands3d/                     3D 손 모델을 다시 만드는 스크립트(source/)와 운지 클립 데이터(data/). 용량이 큰 GLB는 제외
+tools/manual/                      온라인 매뉴얼 소스(content/ 본문, figures/ 그림, lib/, assets/ 캡처)와 빌드 스크립트
 tests/run-all.mjs                  아래 테스트 전부를 한 번에 실행
 tests/validate-data.mjs            원본 운지 데이터 회귀 검증
 tests/keypad-coverage.mjs          42음 키패드 도달성과 손가락 모델 검증
@@ -52,11 +83,12 @@ tests/audio-engine.mjs             클라리넷·트럼펫 합성음 이조·배
 tests/view3d.mjs                   3D 페이지·모델 구조, 모듈 순환 없음, 2D 손가락 배정 일치 검증
 tests/finger-golden.mjs            손가락 모델 골든 스냅샷(62개 운지의 손가락·키·연동 키, 전환, 3D 안내 문구) 검증
 tests/hands3d-data.mjs             3D 모델에 구워진 손 포즈 데이터가 2D 손가락 모델과 같은지 검증
+tests/manual.mjs                   온라인 매뉴얼: 최신 빌드 여부, 외부 요청 0, 그림 접근성, 링크, 본문이 기대는 숫자·규칙이 앱과 같은지 검증
 tests/golden/finger-core.golden.json  골든 기준 파일(의도한 변경 때만 다시 생성)
 tests/helpers/app-source.mjs       테스트 공용 도우미: 단일 HTML에서 데이터·코드 조각 읽기
 README.md                          사용법과 검증 기록
 .openai/hosting.json              비공개 온라인 사이트 연결 정보
-.openai/build-sites-worker.mjs    2D 앱과 3D 보기 HTML을 게시용 Worker로 감싸는 빌드 스크립트
+.openai/build-sites-worker.mjs    2D 앱·3D 보기·매뉴얼 HTML을 게시용 Worker로 감싸는 빌드 스크립트
 01 Source/                         읽기 전용 원본 자료
 ```
 
@@ -79,6 +111,7 @@ node tests/audio-engine.mjs
 node tests/view3d.mjs
 node tests/finger-golden.mjs
 node tests/hands3d-data.mjs
+node tests/manual.mjs
 ```
 
 `finger-golden.mjs`는 손가락 모델의 "기준 답"(`tests/golden/finger-core.golden.json`)과 현재 결과를 비교합니다. 손가락 배정을 일부러 바꿨다면 이 테스트가 실패하는 것이 정상입니다. 바뀐 항목이 의도한 것인지 확인한 뒤에만 `node tests/finger-golden.mjs --update`로 기준 파일을 새로 만듭니다.
@@ -97,7 +130,7 @@ npm run build
 
 ### 현재 자동 검증 결과
 
-2026-12-11 구조 정리(동작 변화 없음)까지 마친 뒤 다시 실행한 Node 자동 검증 결과입니다. `validate-data`는 제품의 전체 inline script 문법도 함께 컴파일합니다.
+2026-12-12 온라인 매뉴얼 추가(앱 동작 변경 없음, 헤더에 매뉴얼 링크만 추가)까지 마친 뒤 다시 실행한 Node 자동 검증 결과입니다. `validate-data`는 제품의 전체 inline script 문법도 함께 컴파일합니다.
 
 | 테스트 | 결과 | 확인 범위 |
 |---|---|---|
@@ -109,8 +142,9 @@ npm run build
 | `view3d.mjs` | 통과 | 3D 페이지 1 MiB 이하·외부 요청 0, 음 목록 = 2D DATA, 모델 클립 62개·키 25개·손 뼈대, 페이지에 박힌 손가락 표가 최신(61개 운지에서 2D와 일치), 소스 모듈에 import 순환 없음 |
 | `finger-golden.mjs` | 통과 | 62개 운지의 손가락·키·연동 키·키 소유 손가락, 62×62 전환, 3D 안내 문구를 리팩토링 전 동작에서 고정한 기준 파일과 비교 |
 | `hands3d-data.mjs` | 통과 | 3D 모델에 구워진 손가락 포즈·연동 키가 61개 운지 전부에서 2D 손가락 모델과 일치, 키 위치 25개 목록 |
+| `manual.mjs` | 통과 | 설명서가 최신 빌드와 같음, 1 MiB 이하·외부 요청 0, 그림 47장 모두 제목·설명·캡션, 내부 링크와 앱 링크 125개 유효, 본문이 기대는 숫자·규칙(42음·대체 운지 19개·12도 규칙·단축키·이조·퀴즈 은행·곡)이 앱과 일치, 양쪽 헤더의 매뉴얼 버튼, 가사 미수록 |
 
-자동 테스트 8종은 모두 통과했습니다. 이 결과는 실제 모바일 하드웨어, 물리 키보드의 브라우저 예약키, 프레임률, 오디오 잠금 해제, 전문가 청음, 시각적 대비를 검증했다는 뜻은 아닙니다.
+자동 테스트 9종은 모두 통과했습니다. 이 결과는 실제 모바일 하드웨어, 물리 키보드의 브라우저 예약키, 프레임률, 오디오 잠금 해제, 전문가 청음, 시각적 대비를 검증했다는 뜻은 아닙니다.
 
 ## 클라리넷·트럼펫 합성음
 

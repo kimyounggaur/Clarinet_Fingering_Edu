@@ -1,0 +1,46 @@
+<section class="sec">
+  <h2 id="quiz"><span class="n">4</span>퀴즈</h2>
+  <p>음 이름이 나오면 키패드로 답하는 모드예요. 운지 화면이 힌트가 되어 주지 않고, 답을 맞히거나 정답을 공개할 때에만 운지가 나타나요. 한 번에 10문제를 풀어요.</p>
+  <p><a class="try" href="clarinet_solfege_trainer.html#mode=quiz&amp;bank=low">낮은 계이름 퀴즈 시작</a></p>
+
+  <h3 id="quiz-how">한 문제는 이렇게 흘러가요</h3>
+  <p>문제 음이 나오면 옥타브·변화표·숫자로 답을 입력해요. <b>숫자를 누르는 순간이 답이에요</b>, 그러니 옥타브와 변화표를 먼저 맞추고 마지막에 숫자를 누르세요. 맞히면 소리와 함께 1.2초 뒤에 저절로 다음 문제로 넘어가요. 한 번 틀리면 기회가 하나 더 있고, 두 번 틀리면 정답과 정답 운지를 보여 준 뒤 <span class="btn-ref">다음</span>을 눌러야 넘어가요. 열 번째 문제까지 끝나면 결과 화면이 나와요.</p>
+  <!--fig:quiz-flow-->
+
+  <h3 id="quiz-screen-h">퀴즈 화면</h3>
+  <p>운지 화면과 키패드는 자유 연주와 같은 자리에 있어요. 달라지는 건 위쪽에 퀴즈 전용 줄이 생긴다는 점이에요.</p>
+  <!--fig:quiz-screen-->
+  <div class="box tip">
+    <span class="bt">키패드로 빨리 맞추는 요령</span>
+    <p>문제가 <b>솔4</b>라면 <span class="btn-ref">낮은 C4</span>를 누르고 <b>5</b>를 눌러요. <b>솔♯5</b>라면 <span class="btn-ref">높은 C5</span> 다음 <span class="btn-ref">반음 C5</span>를 누르고 <b>5</b>를 누르면 돼요. 컴퓨터에서는 <kbd>Ctrl</kbd>+숫자(낮은 계이름), <kbd>Shift</kbd>+숫자(높은 계이름), <kbd>Alt</kbd>+숫자(반음)로 한 번에 답할 수 있어요(<a href="#shortcuts">9장</a>).</p>
+  </div>
+
+  <h3 id="quiz-judge">채점은 이렇게 해요</h3>
+  <p>채점은 <b>소리의 높이</b>로 해요. 이름이 둘인 반음은 문제에 ‘파♯4 · F♯4 / 솔♭4 · G♭4’처럼 두 이름이 함께 나오고, 어느 이름으로 입력해도 같은 소리라서 정답이에요. 정답이면 정답 운지가 나오고 소리가 나요. 처음 틀리면 입력한 음을 알려 주고 키패드가 살짝 흔들리지만 운지는 아직 보여 주지 않아요. 두 번 틀리면 정답과 정답 운지를 알려 줘요.</p>
+  <!--fig:quiz-feedback-->
+  <div class="box info">
+    <span class="bt">기회가 줄지 않는 경우</span>
+    <p>앱에 없는 조합(예: 미♯)을 누르면 이유를 알려 주는 안내만 뜨고 <b>기회는 줄지 않아요</b>. 음역 밖의 음도 마찬가지예요.</p>
+  </div>
+  <p>문제 음 옆의 <span class="btn-ref">♪ 듣기</span>를 누르면 문제 음을 잠깐 들려 줘요. 소리가 꺼져 있으면 들리지 않아요(<a href="#settings">8장</a>).</p>
+
+  <h3 id="quiz-banks-h">문제 은행 고르기</h3>
+  <p>문제를 뽑는 음의 범위를 <b>문제 은행</b>이라고 해요. 퀴즈 화면 위쪽의 선택 상자에서 고르고, 은행을 바꾸면 <b>곧바로 새 퀴즈</b>가 시작돼요. 쉬운 은행부터 차례로 올라가 보세요.</p>
+  <!--fig:quiz-banks-->
+  <!--block:bankTable-->
+  <p>10문제는 은행에서 무작위로 뽑아요. 음이 10개 이상인 은행은 같은 음이 두 번 나오지 않아요. 7음짜리 은행(낮은·높은 계이름)은 일부 음이 한 번 더 나오지만, 같은 음이 바로 이어서 나오지는 않아요. 퀴즈를 시작할 때마다 문제 순서가 새로 섞여요.</p>
+  <p>
+    <a class="try" href="clarinet_solfege_trainer.html#mode=quiz&amp;bank=high">높은 계이름</a>
+    <a class="try" href="clarinet_solfege_trainer.html#mode=quiz&amp;bank=semitone">반음</a>
+    <a class="try" href="clarinet_solfege_trainer.html#mode=quiz&amp;bank=all24">전체 24음</a>
+    <a class="try" href="clarinet_solfege_trainer.html#mode=quiz&amp;bank=all42">심화 42음</a>
+  </p>
+
+  <h3 id="quiz-result-h">결과 보기와 다시 풀기</h3>
+  <p>열 문제를 끝내면 점수(예: 8 / 10)와 <b>다시 볼 음</b>이 나와요. 다시 볼 음은 틀린 음을 중복 없이 모아 보여 주고, 모두 맞혔다면 ‘모든 문제를 맞혔어요!’라고 알려 줘요. 아래 세 단추 중에서 다음에 할 일을 고르세요.</p>
+  <!--fig:quiz-result-->
+  <div class="box info">
+    <span class="bt">퀴즈 기록은 어디에 저장되나요?</span>
+    <p>열 문제를 끝까지 푼 기록만 <b>이 기기의 브라우저</b>에 저장돼요. 서버로 보내지 않고, 다른 기기와 공유되지도 않아요(<a href="#storage-h">10장</a>).</p>
+  </div>
+</section>

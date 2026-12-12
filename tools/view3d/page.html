@@ -35,6 +35,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .top{height:calc(56px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(clamp(10px,3vw,22px),env(safe-area-inset-right,0px)) 8px max(clamp(10px,3vw,22px),env(safe-area-inset-left,0px));background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .top h1{margin:0;font-size:clamp(1rem,3.4vw,1.25rem);letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .back{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;font-size:.86rem;white-space:nowrap}
+.manual{flex:0 0 auto;margin-left:auto;justify-content:center}
+.manual .ml-icon{display:none;font-size:1.15rem;font-weight:900}
+@media(max-width:479px){.manual{width:44px;padding:0}.manual .ml-text{display:none}.manual .ml-icon{display:inline}}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px max(clamp(8px,2.6vw,22px),env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(clamp(8px,2.6vw,22px),env(safe-area-inset-left,0px));max-width:1240px;margin:auto}
 .stage{position:relative;height:min(62vh,640px);min-height:330px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:radial-gradient(ellipse at 45% 30%,var(--stage-a),var(--stage-b))}
 .stage canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -103,6 +106,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 <header class="top">
   <a class="back" id="backLink" href="clarinet_solfege_trainer.html">← 2D 트레이너</a>
   <h1>클라리넷 운지 3D 보기</h1>
+  <a class="back manual" id="manualLink" href="clarinet_manual.html" target="_blank" rel="noopener" aria-label="매뉴얼: 사용 설명서를 새 탭에서 열기"><span class="ml-text">매뉴얼</span><span class="ml-icon" aria-hidden="true">?</span></a>
 </header>
 <main class="layout">
   <section class="stage" id="stage" aria-label="3D 운지 화면">
