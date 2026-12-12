@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/clarinet_solfege_trainer.html"
+      "destination": "/clarinet_3d_view.html"
     }
   ]
 }

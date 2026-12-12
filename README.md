@@ -2,7 +2,7 @@
 
 표준 보엠식 클라리넷의 기보음 E3–A6 운지를 숫자 키패드와 양손 SVG 애니메이션으로 익히는 단일 파일 웹앱입니다. 자유 연주, 퀴즈, 멜로디 모드를 제공하며 외부 라이브러리·폰트·이미지를 포함하지 않습니다. 정적 소스 검사상 외부 네트워크 요청 진입점도 0개입니다.
 
-별도 페이지 `clarinet_3d_view.html`에서는 같은 운지를 3D 손 모델로 돌려 가며 볼 수 있습니다(아래 [3D 보기](#3d-보기)).
+별도 페이지 `clarinet_3d_view.html`에서는 같은 운지를 3D 손 모델로 돌려 가며 볼 수 있습니다(아래 [3D 보기](#3d-보기)). Vercel 배포에서는 기본 주소 `/`가 이 3D 화면을 열고, 2D 트레이너는 `clarinet_solfege_trainer.html` 주소로 엽니다.
 
 ## 실행 방법
 
@@ -12,7 +12,7 @@
 
 비공개 온라인 버전은 [클라리넷 운지 트레이너](https://clarinet-fingering-trainer.augustrushkim.chatgpt.site)에서 실행할 수 있으며 소유자 계정 로그인이 필요합니다.
 
-배포와 수업 시연에는 `clarinet_solfege_trainer.html` 한 파일만 필요합니다. 3D 보기까지 쓰려면 `clarinet_3d_view.html`과 `assets/clarinet_hands_fingering_web.glb`를 같은 폴더 구조로 함께 둡니다. 테스트, `tools/`, README는 개발·검증용이며 앱 실행에 필요하지 않습니다.
+2D 트레이너만 배포할 때는 `clarinet_solfege_trainer.html` 한 파일이면 충분합니다. 기본 주소 `/`를 3D 화면으로 여는 배포(`vercel.json`의 rewrite 사용)에는 `clarinet_3d_view.html`과 `assets/clarinet_hands_fingering_web.glb`를 같은 폴더 구조로 함께 둡니다. 테스트, `tools/`, README는 개발·검증용이며 앱 실행에 필요하지 않습니다.
 
 일부 `file://` 환경은 localStorage를 차단하거나 파일별로 격리합니다. 이 경우 앱은 오류를 표시하지 않고 현재 세션 메모리로 폴백하며, 브라우저를 닫으면 설정이나 퀴즈 진행도가 유지되지 않을 수 있습니다.
 
@@ -39,6 +39,7 @@
 ```text
 clarinet_solfege_trainer.html      단일 배포 앱
 clarinet_3d_view.html              3D 보기 페이지(빌드 결과물, three.js 포함 단일 HTML)
+vercel.json                        Vercel 배포 설정. 주소 `/`를 3D 보기 페이지로 연결
 assets/clarinet_hands_fingering_web.glb  3D 손·악기 모델(애니메이션 62개: 대기 + 기본 42 + 대체 19)
 tools/view3d/                      3D 보기 페이지 소스(page.html, src/ 모듈 11개)와 빌드 스크립트
 tools/hands3d/                     3D 손 모델을 다시 만드는 스크립트(source/)와 운지 클립 데이터(data/). 용량이 큰 GLB는 제외
