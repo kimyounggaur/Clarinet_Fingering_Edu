@@ -48,6 +48,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,dialog:focus-visib
 .icon-btn{min-width:44px;height:44px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font-size:1.2rem}
 .header-actions{display:flex;flex:0 0 auto;align-items:center;gap:8px}
 .view3d-link{display:inline-flex;align-items:center;justify-content:center;padding:0 12px;color:var(--ink);text-decoration:none;font-size:.88rem;font-weight:850;white-space:nowrap}
+.manual-link .ml-icon{display:none;font-size:1.15rem;font-weight:900}
+@media(max-width:479px){.manual-link{padding:0;width:44px}.manual-link .ml-text{display:none}.manual-link .ml-icon{display:inline}}
+@media(max-width:405px){.brand{gap:8px}.brand-mark{flex:0 0 auto;width:34px;height:34px;border-radius:11px}.brand h1{white-space:normal;word-break:keep-all;font-size:.88rem;line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px clamp(10px,2.6vw,24px)}
 .main>*{min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -150,7 +153,7 @@ body.settings-fallback{overflow:hidden}body.settings-fallback:before{content:"";
 <div class="app" id="app">
   <header class="app-header">
     <div class="brand"><span class="brand-mark" aria-hidden="true">♪</span><h1>클라리넷 운지 트레이너</h1></div>
-    <div class="header-actions"><a class="icon-btn view3d-link" id="view3dLink" href="clarinet_3d_view.html" aria-label="3D 보기: 지금 운지를 3D 손 모델로 열기">3D 보기</a><button class="icon-btn" id="settingsOpen" type="button" aria-label="설정 열기">⚙</button></div>
+    <div class="header-actions"><a class="icon-btn view3d-link" id="view3dLink" href="clarinet_3d_view.html" aria-label="3D 보기: 지금 운지를 3D 손 모델로 열기">3D 보기</a><a class="icon-btn view3d-link manual-link" id="manualLink" href="clarinet_manual.html" target="_blank" rel="noopener" aria-label="매뉴얼: 사용 설명서를 새 탭에서 열기"><span class="ml-text">매뉴얼</span><span class="ml-icon" aria-hidden="true">?</span></a><button class="icon-btn" id="settingsOpen" type="button" aria-label="설정 열기">⚙</button></div>
   </header>
   <main class="main">
     <nav class="mode-bar card" aria-label="학습 모드">
