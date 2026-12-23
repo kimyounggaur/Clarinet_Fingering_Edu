@@ -3,92 +3,92 @@
   "3d-page": {
    "w": 1000,
    "h": 1156,
-   "bytes": 39430
+   "bytes": 39764
   },
   "3d-front": {
    "w": 420,
    "h": 560,
-   "bytes": 5888
+   "bytes": 6014
   },
   "3d-left": {
    "w": 420,
    "h": 420,
-   "bytes": 6528
+   "bytes": 6278
   },
   "3d-right": {
    "w": 420,
    "h": 420,
-   "bytes": 5406
+   "bytes": 5492
   },
   "3d-back": {
    "w": 420,
    "h": 560,
-   "bytes": 5720
+   "bytes": 5986
   },
   "3d-rest": {
    "w": 300,
    "h": 400,
-   "bytes": 4062
+   "bytes": 4232
   },
   "3d-sleeve-off": {
    "w": 300,
    "h": 400,
-   "bytes": 3486
+   "bytes": 3540
   },
   "3d-sleeve-on": {
    "w": 300,
    "h": 400,
-   "bytes": 4044
+   "bytes": 4150
   },
   "3d-keys-red": {
    "w": 560,
    "h": 420,
-   "bytes": 6902
+   "bytes": 6758
   },
   "3d-keys-pink": {
    "w": 560,
    "h": 420,
-   "bytes": 6024
+   "bytes": 6210
   },
   "3d-keys-off": {
    "w": 420,
    "h": 315,
-   "bytes": 5042
+   "bytes": 4984
   },
   "3d-keys-on": {
    "w": 420,
    "h": 315,
-   "bytes": 5120
+   "bytes": 5014
   },
   "3d-rotated": {
    "w": 300,
    "h": 400,
-   "bytes": 3772
+   "bytes": 3558
   },
   "3d-zoomed": {
    "w": 300,
    "h": 400,
-   "bytes": 4902
+   "bytes": 5126
   },
   "3d-front-small": {
    "w": 300,
    "h": 400,
-   "bytes": 4148
+   "bytes": 4150
   },
   "3d-alt-ds4": {
    "w": 480,
    "h": 360,
-   "bytes": 5644
+   "bytes": 5580
   },
   "3d-phone-top": {
    "w": 390,
    "h": 844,
-   "bytes": 17916
+   "bytes": 18062
   },
   "3d-phone-scrolled": {
    "w": 390,
    "h": 844,
-   "bytes": 15344
+   "bytes": 15436
   }
  },
  "layout": {

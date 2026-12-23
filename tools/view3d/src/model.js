@@ -19,6 +19,7 @@ export function attachModel(gltf) {
       if (o.isSkinnedMesh) o.frustumCulled = false;     // bind-pose bounds do not follow the animated hands
     }
   });
+  if (!metal || !gltf.animations.length) throw new Error("클라리넷 모델이 아니에요. clarinet_hands_fingering_web.glb를 골라 주세요");
   scene.add(root);
   clips = new Map(gltf.animations.map((c) => [c.name, c]));
   mixer = new AnimationMixer(root);
