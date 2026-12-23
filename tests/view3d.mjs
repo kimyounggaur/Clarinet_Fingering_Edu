@@ -88,7 +88,7 @@ for (const file of fs.readdirSync(srcDir).filter((f) => f.endsWith(".js"))) {
   const text = fs.readFileSync(new URL(file, srcDir), "utf8");
   const imports = [...text.matchAll(/^import\s+(?:[^"';]*?\sfrom\s+)?["'](\.\/[^"']+)["']/gm)].map((m) => m[1].slice(2));
   for (const target of imports) assert(fs.existsSync(new URL(target, srcDir)), `${file}: imports ${target}, which does not exist`);
-  modules.set(file, imports);
+  modules.set(file, imports.filter((target) => target.endsWith(".js"))); // .json (data) imports are leaves
 }
 assert(modules.has("main.js"), "tools/view3d/src/main.js is missing");
 const visiting = new Set(), done = new Set();

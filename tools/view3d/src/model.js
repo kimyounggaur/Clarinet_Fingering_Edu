@@ -1,14 +1,22 @@
-// The GLB model (hands + clarinet): one animation clip per fingering, coloured keys, optional sleeves.
+// The GLB model (clarinet + the app's hand skeleton): one animation clip per fingering, coloured keys, optional sleeves.
+// The common hand (공용 손 v1, master_hand_v1_web.glb) is put on the app's skeleton: it follows the app's bones every frame.
 import { AnimationMixer, LoopOnce } from "three";
+import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { requestRender, scene } from "./scene.js";
 import { currentInfo, currentPattern, state } from "./state.js";
+import { MasterHandRig } from "./master-hand-three.js";
+import drivers from "./master_hand_drivers.json";
 
 const FADE = { normal: 0.18, slow: 0.45, instant: 0 };
+// the bones the common hand follows, per hand (app names are these with an L_ or R_ prefix)
+const APP_BONES = ["wrist", "thumb-metacarpal", "thumb-phalanx-proximal", "thumb-phalanx-distal", "thumb-tip",
+  ...["index", "middle", "ring", "pinky"].flatMap((f) => [`${f}-finger-phalanx-proximal`, `${f}-finger-phalanx-intermediate`, `${f}-finger-phalanx-distal`, `${f}-finger-tip`])];
 let animateUntil = 0;
-let mixer = null, clips = null, current = null, keyNodes = [], sleeves = [], metal = null, red = null, pink = null;
+let mixer = null, clips = null, current = null, keyNodes = [], sleeves = [], metal = null, red = null, pink = null, appRoot = null, hands = null;
 /** Puts the loaded GLB into the scene and prepares clips, key materials and sleeves. */
 export function attachModel(gltf) {
   const root = gltf.scene;
+  appRoot = root;
   root.traverse((o) => {
     if (o.isMesh) {
       if (o.material?.name === "M_Key_Metal") metal = o.material;
@@ -68,8 +76,51 @@ export function showFingering(name, instant) {
 }
 /** Advances the clip animation while a fade is running; returns true if something changed. */
 export function updateModel(dt, now) {
-  if (mixer && now < animateUntil) { mixer.update(dt); return true; }
+  if (mixer && now < animateUntil) { mixer.update(dt); followHands(); return true; }
   return false;
+}
+/**
+ * Puts the common hand (gltf of master_hand_v1_web.glb) on the app's hand bones and hides the app's own hands.
+ * Throws, and leaves the app's hands as they were, when the file does not fit the app's skeleton.
+ */
+export function attachHands(gltf) {
+  if (!appRoot || hands) return;
+  const right = gltf.scene, left = clone(right);
+  const meshOf = (root) => {
+    let mesh = null;
+    root.traverse((o) => { if (o.isSkinnedMesh && !mesh) mesh = o; });
+    if (!mesh) throw new Error("공용 손 파일에 손 메시가 없습니다");
+    mesh.frustumCulled = false;
+    return mesh;
+  };
+  const boneOf = (side) => {
+    const bones = Object.fromEntries(APP_BONES.map((j) => [j, appRoot.getObjectByName(`${side}_${j}`)]));
+    const missing = APP_BONES.filter((j) => !bones[j]);
+    if (missing.length) throw new Error(`앱 뼈대에 ${side}_${missing[0]}이(가) 없습니다`);
+    return bones;
+  };
+  const spec = { drivers };
+  scene.add(right, left);
+  try {
+    const next = {
+      R: new MasterHandRig(meshOf(right), spec), boneR: boneOf("R"),
+      L: new MasterHandRig(meshOf(left), spec), boneL: boneOf("L"),
+    };
+    hands = next;
+    followHands();
+  } catch (err) {
+    scene.remove(right, left);
+    hands = null;
+    throw err;
+  }
+  for (const name of ["Hand_L", "Hand_R"]) { const old = appRoot.getObjectByName(name); if (old) old.visible = false; }
+  requestRender();
+}
+/** Moves the common hands to the app's hand bones (left hand mirrored). */
+function followHands() {
+  if (!hands) return;
+  hands.R.follow(hands.boneR);
+  hands.L.follow(hands.boneL, { mirror: true });
 }
 export const isReady = () => Boolean(mixer);
 export const clipCount = () => (clips ? clips.size : 0);
