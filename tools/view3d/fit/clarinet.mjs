@@ -62,7 +62,7 @@ export function heightMap(surface, points, triangles, facing, [low, high], out =
 export const cellAt = (x, y) => Math.round((y + HALF) / STEP) * CELLS + Math.round((x + HALF) / STEP);
 export const CELL_COUNT = CELLS * CELLS;
 
-/** Where fingers touch, by key id, and "rest" for the thumb rest: frame, height map of the top, and the cells round the rim of a tone hole. */
+/** Where fingers touch, by key id, and "rest" for the thumb rest: frame, height map of the top, and the cells round and inside the rim of a tone hole. */
 export function touchSurfaces(parts) {
   const make = (part, origin, normal, along) => {
     const l = Math.hypot(...normal), n = normal.map((x) => x / l), surface = { origin, n, v: along, u: cross(along, n) };
@@ -75,6 +75,7 @@ export function touchSurfaces(parts) {
     if (key.kind !== "ring") continue;
     const radius = RING_RADIUS[part] || USUAL_RING;
     surface.rim = (count) => Array.from({ length: count }, (_, k) => cellAt(radius * Math.cos(2 * Math.PI * k / count), radius * Math.sin(2 * Math.PI * k / count)));
+    surface.disc = Array.from({ length: CELL_COUNT }, (_, i) => i).filter((i) => Math.hypot(i % CELLS * STEP - HALF, Math.floor(i / CELLS) * STEP - HALF) <= radius);
     surface.rimHeight = RING_TUBE;
   }
   surfaces.rest = make("Thumb_Rest", [0, -274.9, -20.2], [0, -1, 0], [0, 0, -1]); // underside of the hook the right thumb carries

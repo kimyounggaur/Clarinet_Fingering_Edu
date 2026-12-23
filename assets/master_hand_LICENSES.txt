@@ -3,12 +3,12 @@
 1) Momentum Human Rig (MHR), Meta Platforms, Inc. - Apache License 2.0 - https://github.com/facebookresearch/MHR
    쓴 곳: 손의 형태, 뼈대, 굽힘 보정.
    바꾼 것: 오른손과 팔뚝만 잘라 삼각형을 다시 나누고, 주름과 손마디와 힘줄과 손톱을 새겼다. 굽힘 보정을 새 형태로 옮기고
-   굽혀도 손등 쪽 마디가 꺼지지 않게 고쳤다. 계산으로 그린 임시 피부를 넣었다. 왼손은 좌우로 뒤집어 쓴다.
+   굽혀도 손등 쪽 마디가 꺼지지 않게 고쳤다. 왼손은 좌우로 뒤집어 쓴다.
 2) Microsoft Rocketbox Avatar Library - MIT License - https://github.com/microsoft/Microsoft-Rocketbox
-   쓴 곳: 사진 피부 1, 2 (tex/photo1-*, tex/photo2-*).
-   바꾼 것: 몸 사진 그림에서 손등 부분을 이 손의 펼침으로 옮기고 색과 요철을 고쳤다. 손바닥과 손톱은 그린 피부다.
-3) three.js r170 - MIT License - https://github.com/mrdoob/three.js   (뷰어의 vendor 폴더)
-4) meshoptimizer - MIT License, Copyright (c) 2016-2026 Arseny Kapoulkine - https://github.com/zeux/meshoptimizer   (압축, 뷰어의 압축 풀기)
+   쓴 곳: 손 파일(master_hand_v1_web.glb, master_hand_v1_light.glb)에 든 손등과 손가락과 팔의 피부 그림.
+   바꾼 것: 몸 사진 그림에서 손등 부분을 이 손의 펼침으로 옮기고 색과 요철을 고쳤다. 손바닥과 손톱은 계산으로 그렸다.
+3) three.js r170 - MIT License - https://github.com/mrdoob/three.js   (clarinet_3d_view.html에 함께 묶임)
+4) meshoptimizer - MIT License, Copyright (c) 2016-2026 Arseny Kapoulkine - https://github.com/zeux/meshoptimizer   (손 파일의 압축, 페이지의 압축 풀기)
 
 ==================== Microsoft Rocketbox ====================
 MIT License

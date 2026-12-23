@@ -13,8 +13,8 @@ const GLB_URL = "assets/clarinet_hands_fingering_web.glb";
 const HAND_URL = Math.min(screen.width, screen.height) < 600 ? "assets/master_hand_v1_light.glb" : "assets/master_hand_v1_web.glb";
 
 const loader = new GLTFLoader();
-loader.setMeshoptDecoder(MeshoptDecoder); // 공용 손 파일은 meshopt로 압축되어 있다
-// GLB 안의 손 텍스처(PNG 5장)는 blob: 주소로 풀린다. three.js 기본(ImageBitmapLoader)은 이를 fetch()로 읽는데,
+loader.setMeshoptDecoder(MeshoptDecoder); // 모델 파일은 모두 meshopt로 압축되어 있다
+// GLB 안의 손 텍스처는 blob: 주소로 풀린다. three.js 기본(ImageBitmapLoader)은 이를 fetch()로 읽는데,
 // 보안 정책(CSP)이 엄격한 호스팅에서는 막힌다. <img>로 읽는 TextureLoader(구형 Safari용 경로)는 허용되므로 그쪽을 쓴다.
 loader.register((parser) => {
   const textures = new TextureLoader(parser.options.manager);

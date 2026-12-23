@@ -17,8 +17,9 @@ const LIMIT = { knuckle: [-80, 18], middle: [-105, -8], tip: [-75, -10], spread:
 
 /** Middle of the finger pads and where they sit on the common hand's last finger bones (metres, from master_hand_spec.json). */
 const PADS = [[0, -0.0088, -0.01201], [0, -0.0068, -0.01023], [0, -0.00696, -0.01166], [0, -0.00746, -0.01089], [0, -0.00568, -0.00981]].map((p) => new Vector3(...p));
-/** Keys touched away from the middle: [across, along] in mm. 1: end next to the thumb hole; 6: clear of the side keys below it; 16, 21: clear of the lever beside. */
-const TOUCH_AT = { "1+3>1": [0, -4.6], "1>1": [0, -2], 6: [0, -2], 16: [1.6, 0], 21: [-0.8, 0] };
+/** Keys touched away from the middle: [across, along] in mm. 1 with the thumb hole: its near end; 1 alone: its far half, so that the open thumb hole stays in sight;
+ *  6: clear of the side keys below it; 16, 21: clear of the lever beside. */
+const TOUCH_AT = { "1+3>1": [0, -4.6], "1>1": [-1, 2], 6: [0, -2], 16: [1.6, 0], 21: [-0.8, 0] };
 /** Where the middle of the pad should be: 0 = over the middle of the key. Far little-finger levers are pressed with the end of the pad. */
 const PAD_AT = { "1+3>3": [0, 1], "3>3": [0, -5], 11: [1, 0], 14: [3, 0], 15: [4, 0], 16: [3, 0], 21: [-4, 0], 24: [-1, 0] };
 /** Keys pressed with the side of a finger instead of the pad: hand + finger + key -> phalanx. */

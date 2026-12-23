@@ -42,7 +42,7 @@ const VIEWS = {
   front: { dir: new Vector3(-0.193, 0.043, 0.98), target: new Vector3(0, -0.196, 0), h: 0.56, w: 0.34 },
   left: { dir: new Vector3(-0.235, 0.165, 0.958), target: new Vector3(0, -0.125, 0), h: 0.22, w: 0.2 },
   right: { dir: new Vector3(-0.3, 0.135, 0.944), target: new Vector3(0, -0.29, 0), h: 0.22, w: 0.2 },
-  back: { dir: new Vector3(0.38, 0.12, -0.917), target: new Vector3(0, -0.2, 0), h: 0.5, w: 0.34 },
+  back: { dir: new Vector3(0.25, 0.1, -0.963), target: new Vector3(0, -0.2, 0), h: 0.5, w: 0.34 }, // 더 옆에서 보면 엄지가 열린 엄지 구멍을 가린다
 };
 let tween = null;
 let userMoved = false;

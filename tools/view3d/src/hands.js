@@ -41,11 +41,27 @@ function makeSleeve(app, side, rig, size) {
     const order = geometry.index.array;
     for (let i = 0; i < order.length; i += 3) [order[i + 1], order[i + 2]] = [order[i + 2], order[i + 1]];
   }
-  const sleeve = new Mesh(geometry, worn.material);
+  const sleeve = new Mesh(geometry, worn.material), end = new Mesh(sleeveEnd(geometry), worn.material);
   sleeve.name = `Common_Sleeve_${side}`;
-  sleeve.frustumCulled = false;
+  sleeve.frustumCulled = end.frustumCulled = false;
+  sleeve.add(end);
   rig.bones.forearm.bone.add(sleeve);
   return sleeve;
+}
+
+/** A disc of the same cloth just inside the elbow end of a sleeve: seen from behind, the sleeve is closed and does not show the end of the arm. */
+function sleeveEnd(geometry) {
+  const { position } = geometry.attributes, points = Array.from({ length: position.count }, (_, i) => new Vector3().fromBufferAttribute(position, i));
+  const end = Math.max(...points.map((p) => p.z)), ring = points.filter((p) => p.z > end - 1e-4); // forearm bone: +Z is away from the hand
+  const centre = ring.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(ring.length);
+  const polar = ring.map((p) => ({ angle: Math.atan2(p.y - centre.y, p.x - centre.x), radius: Math.hypot(p.x - centre.x, p.y - centre.y) }));
+  // the ring holds the rims of the outside and of the lining: take the outside, and go just into the cloth
+  const rim = polar.filter((a) => !polar.some((b) => Math.cos(a.angle - b.angle) > 0.9995 && b.radius > a.radius + 2e-4)).sort((a, b) => a.angle - b.angle);
+  const disc = rim.map(({ angle, radius }) => new Vector3(centre.x + Math.cos(angle) * radius * 0.985, centre.y + Math.sin(angle) * radius * 0.985, end - 0.004));
+  const made = new BufferGeometry().setFromPoints([centre.setZ(end - 0.004), ...disc]);
+  made.setIndex(disc.flatMap((_, i) => [0, i + 1, (i + 1) % disc.length + 1]));
+  made.computeVertexNormals();
+  return made;
 }
 
 /** The common hand's arm is cut open about 10 cm behind the wrist: closes it with a slightly domed cap in the skin of the rim. */

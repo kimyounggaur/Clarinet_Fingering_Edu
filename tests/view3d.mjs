@@ -44,7 +44,11 @@ function readGltf(url, limitMiB) {
   assert.equal(glb.toString("ascii", 0, 4), "glTF", name);
   return JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12)));
 }
-const gltf = readGltf(glbUrl, 8);
+const gltf = readGltf(glbUrl, 4);
+for (const hand of ["master_hand_v1_web.glb", "master_hand_v1_light.glb"]) {            // what one device downloads (README: 성능 예산)
+  const bytes = fs.statSync(glbUrl).size + fs.statSync(new URL(`assets/${hand}`, root)).size;
+  assert(bytes <= 8 * 1024 * 1024, `the clarinet model and ${hand} together exceed 8 MiB`);
+}
 const clips = new Set(gltf.animations.map((a) => a.name));
 const expected = new Set(["rest"]);
 for (const n of DATA) {
