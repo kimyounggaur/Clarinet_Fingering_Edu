@@ -5,12 +5,14 @@
 //   dom      element references, announcements, messages     hash    URL hash <-> state
 //   panel    note picker + info panel                        scene   three.js scene, camera, render loop
 //   model    GLB clips, key colours, sleeves                 actions  buttons, keyboard, applyNote
+//   hands    the common hand on the app's skeleton           master-hand-three  the common hand's own helper (shared by several apps)
 //   loader   GLB loading and the manual file picker          fingering  names and labels
+// hand_fit.json (the fingertip fit) is made by ../fit, master_hand_drivers.json belongs to the common hand
 import { applyNote, bindControls, selectNote, syncToggles } from "./actions.js";
 import { NOTES } from "./data.js";
 import { readHash } from "./hash.js";
 import { loadModel } from "./loader.js";
-import { clipCount, isReady, updateModel } from "./model.js";
+import { clipCount, hasCommonHand, isReady, updateModel } from "./model.js";
 import { buildPicker } from "./panel.js";
 import { setView, startRenderLoop } from "./scene.js";
 import { state } from "./state.js";
@@ -22,4 +24,7 @@ readHash();
 applyNote(true);
 loadModel();
 startRenderLoop(updateModel);
-window.__view3d = { state, NOTES, selectNote, setView, get ready() { return isReady(); }, get clipCount() { return clipCount(); } };
+window.__view3d = {
+  state, NOTES, selectNote, setView,
+  get ready() { return isReady(); }, get clipCount() { return clipCount(); }, get commonHand() { return hasCommonHand(); },
+};

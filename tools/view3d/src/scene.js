@@ -90,7 +90,7 @@ export function resize() {
 }
 new ResizeObserver(resize).observe(el.stage);
 
-/** Draws only when something changed. updateModel(dt, now) lets the model advance its animation; it returns true while it does. */
+/** Draws only when something changed. updateModel(dt) lets the model advance its animation by dt seconds; it returns true while it does. */
 export function startRenderLoop(updateModel) {
   const clock = new Clock();
   renderer.setAnimationLoop(() => {
@@ -98,7 +98,7 @@ export function startRenderLoop(updateModel) {
     const now = performance.now();
     if (tween) { stepTween(now); needsRender = true; }
     if (controls.update()) needsRender = true;
-    if (updateModel(dt, now)) needsRender = true;
+    if (updateModel(dt)) needsRender = true;
     if (needsRender) { renderer.render(scene, camera); needsRender = false; }
   });
 }

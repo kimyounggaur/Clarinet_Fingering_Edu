@@ -2,11 +2,14 @@
 // - the page's note data equals the app's canonical DATA
 // - every fingering has a matching animation clip and every app key id a key node in the GLB
 // - the finger assignment embedded in the page is the one the 2D app's finger model gives (3D has no rules of its own)
+// - the common hand (assets/master_hand_v1_*.glb) and its fingertip fit (tools/view3d/src/hand_fit.json) belong together,
+//   cover every fingering, and are the ones built into the page
 // - the page's source modules (tools/view3d/src) have no import cycle and are all used
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { clipName } from "../tools/view3d/src/fingering.js";
 import { fingerInfo, loadFingerModel } from "../tools/view3d/finger-info.mjs";
+import { fingerprints, fitId } from "../tools/view3d/fit/sources.mjs";
 import { readApp, readConst } from "./helpers/app-source.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -35,11 +38,13 @@ for (const [i, n] of DATA.entries()) {
 }
 
 // --- GLB contents (JSON chunk only)
-const glb = fs.readFileSync(glbUrl);
-assert(glb.length <= 8 * 1024 * 1024, "web GLB exceeds 8 MiB");
-assert.equal(glb.toString("ascii", 0, 4), "glTF");
-const jsonLen = glb.readUInt32LE(12);
-const gltf = JSON.parse(glb.toString("utf8", 20, 20 + jsonLen));
+function readGltf(url, limitMiB) {
+  const glb = fs.readFileSync(url), name = url.pathname.split("/").pop();
+  assert(glb.length <= limitMiB * 1024 * 1024, `${name} exceeds ${limitMiB} MiB`);
+  assert.equal(glb.toString("ascii", 0, 4), "glTF", name);
+  return JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12)));
+}
+const gltf = readGltf(glbUrl, 8);
 const clips = new Set(gltf.animations.map((a) => a.name));
 const expected = new Set(["rest"]);
 for (const n of DATA) {
@@ -80,6 +85,34 @@ for (const n of DATA) {
 }
 assert.equal(checked, 61);
 
+// --- the common hand: both files have the correction shapes the page drives; the fit was solved for these files and is in the page
+// (whether the fingertips really are on the keys is measured by: cd tools/view3d && npm run check-fit)
+const readJson = (path) => JSON.parse(fs.readFileSync(new URL(path, root), "utf8"));
+const drivers = readJson("tools/view3d/src/master_hand_drivers.json");
+for (const [name, limit] of [["master_hand_v1_web.glb", 4], ["master_hand_v1_light.glb", 3]]) {
+  const shapes = new Set(readGltf(new URL(`assets/${name}`, root), limit).meshes[0].extras.targetNames);
+  assert.deepStrictEqual(drivers.map((d) => d.shape).filter((shape) => !shapes.has(shape)), [], `${name}: correction shapes missing`);
+  assert(page.includes(`assets/${name}`), `the page does not load ${name}`);
+}
+assert(fs.existsSync(new URL("assets/master_hand_LICENSES.txt", root)), "the licences of the common hand must stay next to its files");
+const fit = readJson("tools/view3d/src/hand_fit.json"), REFIT = "run: cd tools/view3d && npm run fit && npm run check-fit && npm run build";
+assert.deepStrictEqual(fit.solved_for, fingerprints(), `the fingertip fit was made for other files — ${REFIT}`);
+assert.equal(fit.id, fitId(fit), `hand_fit.json was changed by hand — ${REFIT}`);
+assert(page.includes(fit.id), "the page holds another fingertip fit — run: cd tools/view3d && npm run build");
+assert.deepStrictEqual(Object.keys(fit.clips).sort(), [...expected].sort(), "the fit needs one entry per clip (62)");
+const hands3d = readJson("tools/hands3d/data/fingering_clips.json").clips;
+for (const side of ["R", "L"]) {
+  const poseOf = new Map();
+  for (const [name, use] of Object.entries(fit.clips)) {
+    const pose = fit.poses[side][use[side]], states = Object.entries(hands3d[name].finger_state).filter(([f]) => f.startsWith(side)).join(" ");
+    assert(pose, `${name}: no ${side} pose`);
+    assert(pose.turn.length === 48 && pose.turn.every((v) => Math.abs(v) <= 90), `${name} ${side}: 16 bones with three turns each, none beyond 90 degrees`);
+    assert(pose.shift.length === 3 && pose.shift.every((v) => Math.abs(v) <= 40), `${name} ${side}: wrist shift`);
+    assert.equal(poseOf.get(states) ?? use[side], use[side], `${name} ${side}: a hand that does the same must hold the same pose`);
+    poseOf.set(states, use[side]);
+  }
+}
+
 // --- source modules (tools/view3d/src): every import resolves, no import cycle, nothing unreachable from main.js
 // (the bundler would accept a cycle, but a module that runs code on load can then see another one half-initialised)
 const srcDir = new URL("../tools/view3d/src/", import.meta.url);
@@ -102,4 +135,4 @@ const visiting = new Set(), done = new Set();
 })("main.js", []);
 assert.deepStrictEqual([...modules.keys()].filter((f) => !done.has(f)), [], "modules that main.js never reaches");
 
-console.log(`view3d: PASS — ${NOTES.length} notes match DATA, ${clips.size} clips, 25 key nodes, ${checked} fingerings agree with the 2D model, ${modules.size} source modules without import cycles`);
+console.log(`view3d: PASS — ${NOTES.length} notes match DATA, ${clips.size} clips, 25 key nodes, ${checked} fingerings agree with the 2D model, fingertip fit up to date (${fit.poses.R.length} right and ${fit.poses.L.length} left hand poses), ${modules.size} source modules without import cycles`);

@@ -14,7 +14,7 @@
 
 비공개 온라인 버전은 [클라리넷 운지 트레이너](https://clarinet-fingering-trainer.augustrushkim.chatgpt.site)에서 실행할 수 있으며 소유자 계정 로그인이 필요합니다.
 
-2D 트레이너만 배포할 때는 `clarinet_solfege_trainer.html` 한 파일이면 충분합니다(헤더의 `[매뉴얼]` 버튼은 `clarinet_manual.html`이 같은 폴더에 있어야 열립니다). 기본 주소 `/`를 3D 화면으로 여는 배포(`vercel.json`의 rewrite 사용)에는 `clarinet_3d_view.html`과 `assets/clarinet_hands_fingering_web.glb`를 같은 폴더 구조로 함께 둡니다. 테스트, `tools/`, README는 개발·검증용이며 앱 실행에 필요하지 않습니다.
+2D 트레이너만 배포할 때는 `clarinet_solfege_trainer.html` 한 파일이면 충분합니다(헤더의 `[매뉴얼]` 버튼은 `clarinet_manual.html`이 같은 폴더에 있어야 열립니다). 기본 주소 `/`를 3D 화면으로 여는 배포(`vercel.json`의 rewrite 사용)에는 `clarinet_3d_view.html`과 `assets/` 폴더를 같은 구조로 함께 둡니다. 테스트, `tools/`, README는 개발·검증용이며 앱 실행에 필요하지 않습니다.
 
 일부 `file://` 환경은 localStorage를 차단하거나 파일별로 격리합니다. 이 경우 앱은 오류를 표시하지 않고 현재 세션 메모리로 폴백하며, 브라우저를 닫으면 설정이나 퀴즈 진행도가 유지되지 않을 수 있습니다.
 
@@ -22,18 +22,19 @@
 
 2D 트레이너 상단의 `[3D 보기]` 버튼을 누르면 지금 고른 음과 기본/대체 운지를 그대로 3D 손 모델로 엽니다. 퀴즈·멜로디 모드에서는 정답이 미리 보이지 않도록 음 정보 없이 엽니다. 3D 화면의 `[← 2D 트레이너]`는 같은 음으로 돌아갑니다.
 
-- 페이지(`clarinet_3d_view.html`, 약 630 KiB)에 three.js 0.170.0을 묶어 두었고, 손·악기 모델(`assets/clarinet_hands_fingering_web.glb`, 약 6.8 MiB)만 따로 불러옵니다. 외부 CDN이나 폰트를 요청하지 않습니다.
+- 페이지(`clarinet_3d_view.html`, 약 690 KiB)에 three.js 0.170.0을 묶어 두었고, 모델 파일 두 개만 따로 불러옵니다: 악기와 운지 동작(`assets/clarinet_hands_fingering_web.glb`, 약 6.8 MiB), 화면에 보이는 손(`assets/master_hand_v1_web.glb`, 약 3.3 MiB. 휴대폰은 `master_hand_v1_light.glb`, 약 2.2 MiB). 외부 CDN이나 폰트를 요청하지 않습니다.
+- 손은 여러 악기 앱이 함께 쓰는 **공용 손 v1**입니다. 악기 파일에 든 손 뼈대와 운지 동작 62개를 그대로 따라가고, 손끝이 키와 톤홀에 닿도록 맞춘 각도(`tools/view3d/src/hand_fit.json`)를 더합니다. 이 파일을 불러오지 못하면 악기 파일에 든 예전 손이 그대로 나옵니다. 손 파일의 라이선스는 `assets/master_hand_LICENSES.txt`에 있습니다.
 - 모델 안의 손 텍스처는 이미지(`<img>`) 방식으로 읽습니다. 보안 정책(CSP)이 `blob:` 연결을 막는 호스팅에서도 손이 흰색으로 나오지 않게 하기 위해서입니다.
 - 끌어서 돌리고, 두 손가락이나 마우스 휠로 확대합니다. `[정면]·[왼손]·[오른손]·[뒤(엄지)]`로 시점을 바꿉니다.
 - 누르는 키는 빨강, 함께 닫히는 연동 키는 분홍으로 표시하고, 손가락 목록에 `손가락 · 키 이름`을 글로도 적습니다.
 - `◀ 이전 음`/`다음 음 ▶`, 키보드 `←`/`→`, 대체 운지 전환 버튼으로 이동합니다. 주소 형식(`#note=Fs4&instrument=Bb&alt=1`)이 2D 트레이너와 같습니다.
 - `보기 설정`의 전환 속도(전환 보통/천천히/즉시), 소매 보임, 누른 키 강조는 이 브라우저에 저장됩니다(localStorage `clarinet-3d-view-settings`). 밝은/어두운 테마는 2D 트레이너 설정을 따릅니다.
-- 손가락 이름·키 이름·연동 키 안내는 2D 앱의 손가락 규칙에서 빌드할 때 만들어 넣습니다. 손 모델의 실제 동작(포즈)은 GLB 안에 구워져 있으며, 그 데이터와 만드는 스크립트는 `tools/hands3d/`에 있습니다.
+- 손가락 이름·키 이름·연동 키 안내는 2D 앱의 손가락 규칙에서 빌드할 때 만들어 넣습니다. 어느 손가락이 어느 키를 누르는지와 처음 풀었던 포즈는 `tools/hands3d/`에, 손끝을 맞춘 포즈를 만드는 프로그램은 `tools/view3d/fit/`에 있습니다.
 
 | 여는 방법 | 3D 모델 불러오기 |
 |---|---|
 | 정적 웹 호스팅(GitHub Pages, Vercel 등) 또는 로컬 서버(`python -m http.server`) | 자동 |
-| 파일 더블클릭(`file://`) | 브라우저 보안 정책 때문에 자동으로 못 불러옵니다. 화면의 `GLB 파일 직접 열기`로 `assets/clarinet_hands_fingering_web.glb`를 고릅니다 |
+| 파일 더블클릭(`file://`) | 브라우저 보안 정책 때문에 자동으로 못 불러옵니다. 화면의 `GLB 파일 직접 열기`로 `assets/clarinet_hands_fingering_web.glb`를 고릅니다(이때는 예전 손으로 보입니다) |
 | 비공개 ChatGPT 사이트 | 페이지는 열리지만 약 7MB 모델은 게시용 Worker에 넣지 않았으므로 위와 같이 파일을 직접 고릅니다 |
 
 ## 온라인 매뉴얼
@@ -70,8 +71,11 @@ clarinet_solfege_trainer.html      단일 배포 앱
 clarinet_3d_view.html              3D 보기 페이지(빌드 결과물, three.js 포함 단일 HTML)
 clarinet_manual.html               온라인 매뉴얼(빌드 결과물, 그림 47장 포함 단일 HTML)
 vercel.json                        Vercel 배포 설정. 주소 `/`를 3D 보기 페이지로 연결
-assets/clarinet_hands_fingering_web.glb  3D 손·악기 모델(애니메이션 62개: 대기 + 기본 42 + 대체 19)
-tools/view3d/                      3D 보기 페이지 소스(page.html, src/ 모듈 11개)와 빌드 스크립트
+assets/clarinet_hands_fingering_web.glb  3D 악기, 손 뼈대와 동작 62개(대기 + 기본 42 + 대체 19), 예전 손
+assets/master_hand_v1_web.glb      공용 손 v1. 화면에 보이는 손(PC·태블릿)
+assets/master_hand_v1_light.glb    공용 손 v1. 휴대폰용(삼각형이 적고 뼈대는 같음)
+assets/master_hand_LICENSES.txt    공용 손의 라이선스 전문(Apache-2.0, MIT). 손 파일과 함께 둡니다
+tools/view3d/                      3D 보기 페이지 소스(page.html, src/ 모듈 13개), 빌드 스크립트, 손끝 맞춤 프로그램(fit/)
 tools/hands3d/                     3D 손 모델을 다시 만드는 스크립트(source/)와 운지 클립 데이터(data/). 용량이 큰 GLB는 제외
 tools/manual/                      온라인 매뉴얼 소스(content/ 본문, figures/ 그림, lib/, assets/ 캡처)와 빌드 스크립트
 tests/run-all.mjs                  아래 테스트 전부를 한 번에 실행
@@ -80,7 +84,7 @@ tests/keypad-coverage.mjs          42음 키패드 도달성과 손가락 모델
 tests/keyboard-shortcuts.mjs       3분류·단축키 순수 함수 검증
 tests/learning-modes.mjs           퀴즈 은행·출제기·채점·곡 데이터 검증
 tests/audio-engine.mjs             클라리넷·트럼펫 합성음 이조·배음·헤드룸 검증
-tests/view3d.mjs                   3D 페이지·모델 구조, 모듈 순환 없음, 2D 손가락 배정 일치 검증
+tests/view3d.mjs                   3D 페이지·모델 구조, 모듈 순환 없음, 2D 손가락 배정 일치, 손 파일·손끝 맞춤·페이지가 서로 맞는지 검증
 tests/finger-golden.mjs            손가락 모델 골든 스냅샷(62개 운지의 손가락·키·연동 키, 전환, 3D 안내 문구) 검증
 tests/hands3d-data.mjs             3D 모델에 구워진 손 포즈 데이터가 2D 손가락 모델과 같은지 검증
 tests/manual.mjs                   온라인 매뉴얼: 최신 빌드 여부, 외부 요청 0, 그림 접근성, 링크, 본문이 기대는 숫자·규칙이 앱과 같은지 검증
@@ -126,11 +130,35 @@ npm ci
 npm run build
 ```
 
-소스(`tools/view3d/src/`)는 역할별 모듈입니다: `data`(페이지에 박힌 음·손가락 표), `state`(설정·현재 음), `dom`(화면 요소), `hash`(주소 해시), `panel`(음 선택기·안내 패널), `scene`(three.js 장면·카메라), `model`(GLB 클립·키 색), `actions`(버튼·키보드), `loader`(모델 불러오기), `fingering`(이름·라벨), `main`(연결). 모듈끼리 서로를 불러오는 순환(A가 B를, B가 다시 A를 불러오는 식)이 없으며 `tests/view3d.mjs`가 이를 확인합니다.
+소스(`tools/view3d/src/`)는 역할별 모듈입니다: `data`(페이지에 박힌 음·손가락 표), `state`(설정·현재 음), `dom`(화면 요소), `hash`(주소 해시), `panel`(음 선택기·안내 패널), `scene`(three.js 장면·카메라), `model`(GLB 클립·키 색), `hands`(공용 손을 앱 뼈대에 얹기, 소매, 손끝 맞춤 적용), `master-hand-three`(공용 손 도우미. 여러 앱이 같이 쓰는 파일이라 여기서 고치지 않습니다), `actions`(버튼·키보드), `loader`(모델 불러오기), `fingering`(이름·라벨), `main`(연결). 모듈끼리 서로를 불러오는 순환(A가 B를, B가 다시 A를 불러오는 식)이 없으며 `tests/view3d.mjs`가 이를 확인합니다.
+
+### 손끝 다시 맞추기
+
+손 파일이나 악기 파일, 손가락 배정(`tools/hands3d/data/`)을 바꿨을 때 필요합니다. 그대로 두면 `tests/view3d.mjs`가 실패하면서 알려 줍니다.
+
+```powershell
+cd tools/view3d
+npm ci
+npm run fit
+npm run check-fit
+npm run build
+```
+
+- `fit`은 실제 손 표면과 악기 표면으로 62개 운지의 손 자세를 풀어 `src/hand_fit.json`에 적습니다(2~3분). 손마다 "모두 막은" 자연스러운 기준 자세를 먼저 정하고, 나머지 운지는 거기서 필요한 손가락만 움직입니다. 그래서 음이 바뀔 때 손이 거의 제자리에 있습니다.
+- `check-fit`은 페이지와 같은 방법으로 자세를 넣은 뒤 62개 운지를 다시 재고, 기준을 넘으면 실패합니다. PC용과 휴대폰용 손 파일을 모두 잽니다.
+
+| 재는 것(2026-12-23, 62개 운지 · 닿는 자리 403곳) | 맞춘 손 | 기준 | 예전 손(앱에 있던 자세) |
+|---|---:|---:|---:|
+| 톤홀 둘레에서 피부가 가장 많이 뜬 거리 | 최대 0.6mm | 1mm | 최대 9.2mm |
+| 누르는 키가 살 속에 묻힌 깊이 | 평균 1.9mm, 최대 3.1mm | 최대 3.5mm | 평균 3.9mm, 최대 8.6mm |
+| 누르지 않는 키나 몸통에 파고든 깊이 | 최대 0.2mm | 0.5mm | 최대 3.3mm |
+| 손가락끼리 겹친 깊이 | 0mm | 0.3mm | 최대 6.8mm |
+
+실제 손끝은 눌리면 납작해지지만 이 손은 모양이 변하지 않습니다. 그래서 톤홀의 고리가 살 속에 조금 묻히게 맞췄습니다. 자세가 연주자가 보기에 자연스러운지는 강사 감수를 받지 않았습니다.
 
 ### 현재 자동 검증 결과
 
-2026-12-12 온라인 매뉴얼 추가(앱 동작 변경 없음, 헤더에 매뉴얼 링크만 추가)까지 마친 뒤 다시 실행한 Node 자동 검증 결과입니다. `validate-data`는 제품의 전체 inline script 문법도 함께 컴파일합니다.
+2026-12-23 3D 보기의 손을 공용 손으로 바꾸고 손끝을 맞춘 뒤 다시 실행한 Node 자동 검증 결과입니다. `validate-data`는 제품의 전체 inline script 문법도 함께 컴파일합니다.
 
 | 테스트 | 결과 | 확인 범위 |
 |---|---|---|
@@ -139,7 +167,7 @@ npm run build
 | `keyboard-shortcuts.mjs` | 통과 | 24개 고유 MIDI, 밴드 상태, repeat/editable 차단, 이벤트 파서와 실제 제품 파이프라인 구조 계약 |
 | `learning-modes.mjs` | 통과 | 퀴즈 5개 은행, 출제·채점, 내장 3곡 데이터 |
 | `audio-engine.mjs` | 통과 | 2개 음색 × 42음 × B♭/A × 실음/기보음, 대역 제한 스펙트럼, 음색 구분, 헤드룸·생명주기 계약 |
-| `view3d.mjs` | 통과 | 3D 페이지 1 MiB 이하·외부 요청 0, 음 목록 = 2D DATA, 모델 클립 62개·키 25개·손 뼈대, 페이지에 박힌 손가락 표가 최신(61개 운지에서 2D와 일치), 소스 모듈에 import 순환 없음 |
+| `view3d.mjs` | 통과 | 3D 페이지 1 MiB 이하·외부 요청 0, 음 목록 = 2D DATA, 모델 클립 62개·키 25개·손 뼈대, 페이지에 박힌 손가락 표가 최신(61개 운지에서 2D와 일치), 공용 손 파일 두 개와 손끝 맞춤이 지금 파일들로 만든 것이고 페이지에 든 것과 같음, 소스 모듈에 import 순환 없음 |
 | `finger-golden.mjs` | 통과 | 62개 운지의 손가락·키·연동 키·키 소유 손가락, 62×62 전환, 3D 안내 문구를 리팩토링 전 동작에서 고정한 기준 파일과 비교 |
 | `hands3d-data.mjs` | 통과 | 3D 모델에 구워진 손가락 포즈·연동 키가 61개 운지 전부에서 2D 손가락 모델과 일치, 키 위치 25개 목록 |
 | `manual.mjs` | 통과 | 설명서가 최신 빌드와 같음, 1 MiB 이하·외부 요청 0, 그림 47장 모두 제목·설명·캡션, 내부 링크와 앱 링크 125개 유효, 본문이 기대는 숫자·규칙(42음·대체 운지 19개·12도 규칙·단축키·이조·퀴즈 은행·곡)이 앱과 일치, 양쪽 헤더의 매뉴얼 버튼, 가사 미수록 |
